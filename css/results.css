@@ -2,6 +2,7 @@
 
 .results-section { margin-top: 16px; }
 .results-status { color: var(--muted); text-align: center; min-height: 1.5em; } /* min-height stops layout jump */
+.results-status.error { color: var(--danger); } /* Wins over the muted status color above */
 
 .results-grid {
   display: grid;
@@ -46,7 +47,8 @@
   text-decoration: none;
   font-weight: 600;
 }
-.song-link:hover { background: var(--accent); color: #000; }
+.song-link:hover,
+.song-link:active { background: var(--accent-hover); color: var(--on-accent); }
 
 /* Skeleton cards shown while loading */
 .song-card.skeleton .song-art,
