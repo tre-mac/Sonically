@@ -64,6 +64,14 @@
   padding: 8px 10px;
   border-radius: 10px;
 }
+a.billboard-row {
+  color: inherit;
+  text-decoration: none;
+}
+a.billboard-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .billboard-row:hover { background: var(--surface-2); }
 
 .billboard-rank {

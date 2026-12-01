@@ -1,0 +1,30 @@
+/* ===== underground.css — rising underground hip-hop, directly above Billboard ===== */
+
+.underground-section {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-top: 24px;          /* Sits under the vibe chart, above Billboard */
+}
+
+.underground-summary {
+  color: var(--muted);
+  margin: 8px 0 16px;
+}
+
+.underground-meta {
+  color: var(--muted);
+  margin: 0 0 4px;
+  min-height: 1.5em;
+}
+.underground-meta a { color: var(--accent); text-decoration: none; }
+.underground-meta a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+.underground-list { margin-top: 8px; }
+
+.underground-message { color: var(--muted); padding: 12px 4px 4px; }
+.underground-message.error { color: var(--danger); }
+
+@media (max-width: 600px) {
+  .underground-section { padding: 16px; }
+}

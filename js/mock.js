@@ -22,7 +22,8 @@ const Mock = (() => {
       songs: SAMPLE_SONGS.map((s) => ({
         ...s,
         albumArt: "",                      // Empty → results.js shows a placeholder square
-        spotifyUrl: "https://open.spotify.com/search/" + encodeURIComponent(s.title),
+        // Search URL until a real track id exists. Includes the artist so Spotify can match the song.
+        spotifyUrl: "https://open.spotify.com/search/" + encodeURIComponent(`${s.title} ${s.artist}`),
       })),
     };
   }
