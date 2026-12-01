@@ -1,0 +1,74 @@
+# Refreshes Billboard top 10 data for the static site.
+#
+# billboard.com blocks cross-origin browser fetches and has no public API.
+# main requires a pull request, so this job cannot commit the JSON there.
+# It publishes data/billboard-top10.json on the unprotected billboard-data
+# branch. The page reads that file from raw.githubusercontent.com (CORS is
+# open) and falls back to the copy committed in the repo.
+#
+# No secrets. The job only uses the built-in GITHUB_TOKEN.
+
+name: Refresh Billboard charts
+
+on:
+  schedule:
+    # Billboard posts the new weekly charts on Tuesday. 23:00 UTC is Tuesday
+    # evening in the US, after that chart is on billboard.com.
+    - cron: "0 23 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: billboard-charts
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch current charts
+        run: python3 scripts/fetch_billboard.py /tmp/billboard-top10.json
+
+      - name: Publish JSON on the billboard-data branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          BRANCH=billboard-data
+          PATH_IN_REPO=data/billboard-top10.json
+          REPO="${GITHUB_REPOSITORY}"
+
+          if ! gh api "repos/${REPO}/branches/${BRANCH}" >/dev/null 2>&1; then
+            gh api --method POST "repos/${REPO}/git/refs" \
+              -f ref="refs/heads/${BRANCH}" \
+              -f sha="$(git rev-parse HEAD)" >/dev/null
+          fi
+
+          EXISTING_SHA="$(gh api "repos/${REPO}/contents/${PATH_IN_REPO}?ref=${BRANCH}" --jq .sha 2>/dev/null || true)"
+          if [ -n "${EXISTING_SHA}" ]; then
+            gh api "repos/${REPO}/contents/${PATH_IN_REPO}?ref=${BRANCH}" --jq .content \
+              | tr -d '\n' | base64 -d > /tmp/existing-billboard.json
+            if cmp -s /tmp/existing-billboard.json /tmp/billboard-top10.json; then
+              echo "Charts unchanged; not committing."
+              exit 0
+            fi
+          fi
+
+          ARGS=(
+            --method PUT
+            "repos/${REPO}/contents/${PATH_IN_REPO}"
+            -f message="Update Billboard top 10 charts"
+            -f branch="${BRANCH}"
+            -f content="$(base64 -w0 /tmp/billboard-top10.json)"
+          )
+          if [ -n "${EXISTING_SHA}" ]; then
+            ARGS+=(-f "sha=${EXISTING_SHA}")
+          fi
+          gh api "${ARGS[@]}" >/dev/null
+          echo "Published ${PATH_IN_REPO} to ${BRANCH}."
