@@ -1,14 +1,16 @@
 /* ===== base.css — shared design tokens + page layout. Change colors here, not in feature files. ===== */
 
 :root {
-  --bg: #0f0f14;            /* Page background */
-  --surface: #1a1a23;       /* Cards, panels */
-  --surface-2: #24242f;     /* Inputs, hover states */
-  --text: #f1f1f5;          /* Main text */
-  --muted: #9a9aab;         /* Secondary text */
-  --accent: #1db954;        /* Spotify-ish green for buttons */
-  --accent-2: #8b5cf6;      /* Purple for vibe chart + chatbot */
-  --danger: #ef4444;        /* Error messages */
+  --bg: #121212;            /* Page background */
+  --surface: #181818;       /* Cards, panels */
+  --surface-2: #282828;     /* Inputs, chips, borders */
+  --text: #ffffff;          /* Main text */
+  --muted: #b3b3b3;         /* Secondary text */
+  --accent: #1db954;        /* Spotify green for primary actions */
+  --accent-hover: #1ed760;  /* Brighter green for hover and active */
+  --accent-2: #1db954;      /* Secondary accent (chart, chat). Same Spotify green; was purple */
+  --on-accent: #000000;     /* Text on green fills */
+  --danger: #f3727f;        /* Error text, readable on dark surfaces */
   --radius: 14px;           /* Rounded corners everywhere */
   --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; /* Falls back to system font, no download cost */
 }
@@ -60,6 +62,8 @@ main {
   font: inherit;
   text-decoration: underline;
 }
+.text-btn:hover,
+.text-btn:active { color: var(--accent-hover); }
 .visually-hidden {           /* Hides labels visually but keeps them for screen readers */
   position: absolute;
   width: 1px; height: 1px;
