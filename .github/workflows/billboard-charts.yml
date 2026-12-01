@@ -1,12 +1,17 @@
-# Refreshes Billboard top 10 data for the static site.
+# Refreshes Billboard top 10 and the underground hip-hop top 5.
 #
 # billboard.com blocks cross-origin browser fetches and has no public API.
-# main requires a pull request, so this job cannot commit the JSON there.
-# It publishes data/billboard-top10.json on the unprotected billboard-data
-# branch. The page reads that file from raw.githubusercontent.com (CORS is
-# open) and falls back to the copy committed in the repo.
+# The Fresh Finds playlist is read from Spotify's public embed. Exact Spotify
+# track URLs for Billboard songs use the Web API when these Actions secrets
+# are set (the job still succeeds without them and stores search links):
 #
-# No secrets. The job only uses the built-in GITHUB_TOKEN.
+#   SPOTIFY_CLIENT_ID
+#   SPOTIFY_CLIENT_SECRET
+#
+# main requires a pull request, so this job cannot commit the JSON there.
+# It publishes both files on the unprotected billboard-data branch. The page
+# reads them from raw.githubusercontent.com (CORS is open) and falls back to
+# the copies committed in the repo.
 
 name: Refresh Billboard charts
 
@@ -15,6 +20,8 @@ on:
     # Billboard posts the new weekly charts on Tuesday. 23:00 UTC is Tuesday
     # evening in the US, after that chart is on billboard.com.
     - cron: "0 23 * * 2"
+    # Fresh Finds Hip-Hop is updated by Spotify's editors through the week.
+    - cron: "0 15 * * 5"
   workflow_dispatch:
 
 permissions:
@@ -33,7 +40,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Fetch current charts
-        run: python3 scripts/fetch_billboard.py /tmp/billboard-top10.json
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+        run: |
+          python3 scripts/fetch_billboard.py /tmp/billboard-top10.json
+          python3 scripts/fetch_underground.py /tmp/underground-top5.json
 
       - name: Publish JSON on the billboard-data branch
         env:
@@ -41,7 +53,6 @@ jobs:
         run: |
           set -euo pipefail
           BRANCH=billboard-data
-          PATH_IN_REPO=data/billboard-top10.json
           REPO="${GITHUB_REPOSITORY}"
 
           if ! gh api "repos/${REPO}/branches/${BRANCH}" >/dev/null 2>&1; then
@@ -50,25 +61,34 @@ jobs:
               -f sha="$(git rev-parse HEAD)" >/dev/null
           fi
 
-          EXISTING_SHA="$(gh api "repos/${REPO}/contents/${PATH_IN_REPO}?ref=${BRANCH}" --jq .sha 2>/dev/null || true)"
-          if [ -n "${EXISTING_SHA}" ]; then
-            gh api "repos/${REPO}/contents/${PATH_IN_REPO}?ref=${BRANCH}" --jq .content \
-              | tr -d '\n' | base64 -d > /tmp/existing-billboard.json
-            if cmp -s /tmp/existing-billboard.json /tmp/billboard-top10.json; then
-              echo "Charts unchanged; not committing."
-              exit 0
+          publish_json() {
+            local path_in_repo="$1"
+            local local_file="$2"
+            local message="$3"
+            local existing_sha
+            existing_sha="$(gh api "repos/${REPO}/contents/${path_in_repo}?ref=${BRANCH}" --jq .sha 2>/dev/null || true)"
+            if [ -n "${existing_sha}" ]; then
+              gh api "repos/${REPO}/contents/${path_in_repo}?ref=${BRANCH}" --jq .content \
+                | tr -d '\n' | base64 -d > /tmp/existing-chart.json
+              if cmp -s /tmp/existing-chart.json "${local_file}"; then
+                echo "Unchanged: ${path_in_repo}"
+                return 0
+              fi
             fi
-          fi
+            local -a args
+            args=(
+              --method PUT
+              "repos/${REPO}/contents/${path_in_repo}"
+              -f "message=${message}"
+              -f "branch=${BRANCH}"
+              -f "content=$(base64 -w0 "${local_file}")"
+            )
+            if [ -n "${existing_sha}" ]; then
+              args+=(-f "sha=${existing_sha}")
+            fi
+            gh api "${args[@]}" >/dev/null
+            echo "Published ${path_in_repo} to ${BRANCH}."
+          }
 
-          ARGS=(
-            --method PUT
-            "repos/${REPO}/contents/${PATH_IN_REPO}"
-            -f message="Update Billboard top 10 charts"
-            -f branch="${BRANCH}"
-            -f content="$(base64 -w0 /tmp/billboard-top10.json)"
-          )
-          if [ -n "${EXISTING_SHA}" ]; then
-            ARGS+=(-f "sha=${EXISTING_SHA}")
-          fi
-          gh api "${ARGS[@]}" >/dev/null
-          echo "Published ${PATH_IN_REPO} to ${BRANCH}."
+          publish_json data/billboard-top10.json /tmp/billboard-top10.json "Update Billboard top 10 charts"
+          publish_json data/underground-top5.json /tmp/underground-top5.json "Update underground hip-hop top 5"

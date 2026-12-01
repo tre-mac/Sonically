@@ -26,6 +26,9 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from spotify_links import attach_spotify_urls  # noqa: E402
+
 CHARTS = [
     {
         "key": "hot-100",
@@ -238,11 +241,21 @@ def build_payload():
     for spec in CHARTS:
         chart = _fetch_chart(spec)
         charts[spec["key"]] = chart
-        print(f"{chart['name']}: week of {chart['date']} ({chart['songs'][0]['title']} — {chart['songs'][0]['artist']})")
+        attach_spotify_urls(chart["songs"])
+        exact = sum(1 for song in chart["songs"] if "/track/" in song["spotifyUrl"])
+        print(
+            f"{chart['name']}: week of {chart['date']} "
+            f"({chart['songs'][0]['title']} — {chart['songs'][0]['artist']}); "
+            f"{exact} exact Spotify links"
+        )
     return {
         "fetchedAt": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "source": "https://www.billboard.com/charts/",
-        "note": "Parsed from Billboard's public chart pages. No API key.",
+        "note": (
+            "Parsed from Billboard's public chart pages. Spotify links are exact "
+            "track URLs when SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET are set, "
+            "otherwise a Spotify search for the title and artist."
+        ),
         "charts": charts,
     }
 

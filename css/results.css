@@ -19,6 +19,14 @@
   flex-direction: column;
   transition: transform 0.15s;
 }
+a.song-card {                /* The whole card opens the song on Spotify */
+  color: inherit;
+  text-decoration: none;
+}
+a.song-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .song-card:hover { transform: translateY(-3px); } /* Small lift on hover */
 
 .song-art {

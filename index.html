@@ -12,7 +12,8 @@
   <link rel="stylesheet" href="css/search.css" />    <!-- Feature 1: mood search bar -->
   <link rel="stylesheet" href="css/results.css" />   <!-- Feature 2: song result cards -->
   <link rel="stylesheet" href="css/vibe.css" />      <!-- Feature 3: weekly vibe panel -->
-  <link rel="stylesheet" href="css/billboard.css" /> <!-- Billboard Top 10, under the vibe chart -->
+  <link rel="stylesheet" href="css/underground.css" /> <!-- Rising underground hip-hop, above Billboard -->
+  <link rel="stylesheet" href="css/billboard.css" /> <!-- Billboard Top 10, under the underground list -->
   <link rel="stylesheet" href="css/chatbot.css" />   <!-- Feature 4: corner chatbot -->
 </head>
 <body>
@@ -64,7 +65,15 @@
       <div id="vibe-top" class="vibe-top"></div>          <!-- "Top mood this week" tags -->
     </section>
 
-    <!-- Billboard Top 10. Sits directly under the weekly vibe chart. Data is loaded by billboard.js. -->
+    <!-- Underground top 5. Sits directly above the Billboard section. Data is loaded by underground.js. -->
+    <section id="underground-section" class="underground-section" aria-labelledby="underground-heading">
+      <h2 id="underground-heading">Underground songs on the rise</h2>
+      <p class="underground-summary">Five new independent hip-hop songs Spotify's editors are pushing.</p>
+      <p id="underground-meta" class="underground-meta"></p>
+      <div id="underground-list" class="underground-list" aria-live="polite"></div>
+    </section>
+
+    <!-- Billboard Top 10. Sits directly under the underground list. Data is loaded by billboard.js. -->
     <section id="billboard-section" class="billboard-section" aria-labelledby="billboard-heading">
       <h2 id="billboard-heading">Billboard Top 10</h2>
       <p class="billboard-summary">This week's top songs. Switch charts to see a genre.</p>
@@ -103,9 +112,11 @@
   <script src="js/storage.js"></script>   <!-- userId + taste profile in localStorage -->
   <script src="js/mock.js"></script>      <!-- Fake responses so frontend works before backend is live -->
   <script src="js/api.js"></script>       <!-- ONLY file that talks to the backend -->
+  <script src="js/spotify.js"></script>  <!-- Spotify URL helper for every song link -->
   <script src="js/results.js"></script>
   <script src="js/search.js"></script>
   <script src="js/vibe.js"></script>
+  <script src="js/underground.js"></script>
   <script src="js/billboard.js"></script>
   <script src="js/chatbot.js"></script>
   <script src="js/main.js"></script>

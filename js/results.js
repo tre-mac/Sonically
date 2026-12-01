@@ -21,8 +21,11 @@ const Results = (() => {
 
   // Builds one card. Uses textContent (not innerHTML) for API data so a song title can't inject HTML/scripts.
   function createCard(song) {
-    const card = document.createElement("article");
+    const card = document.createElement("a");
     card.className = "song-card";
+    card.href = spotifyHref(song);                               // Exact track URL, or a Spotify search
+    card.target = "_blank";
+    card.rel = "noopener noreferrer";
 
     let art;
     if (song.albumArt) {
@@ -54,12 +57,9 @@ const Results = (() => {
       info.append(reason);
     }
 
-    const link = document.createElement("a");
+    const link = document.createElement("span");
     link.className = "song-link";
-    link.href = song.spotifyUrl;
-    link.target = "_blank";                                        // Opens Spotify in a new tab
-    link.rel = "noopener noreferrer";                              // Security: new tab can't control this page
-    link.textContent = "Play on Spotify ↗";
+    link.textContent = "Play on Spotify ↗";                        // The card itself is the Spotify link
 
     card.append(art, info, link);
     return card;

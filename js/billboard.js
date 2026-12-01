@@ -69,8 +69,11 @@ const Billboard = (() => {
   }
 
   function createRow(song) {
-    const row = document.createElement("article");
+    const row = document.createElement("a");
     row.className = "billboard-row";
+    row.href = spotifyHref(song);
+    row.target = "_blank";
+    row.rel = "noopener noreferrer";
 
     const rank = document.createElement("span");
     rank.className = "billboard-rank";
