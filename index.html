@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/search.css" />    <!-- Feature 1: mood search bar -->
   <link rel="stylesheet" href="css/results.css" />   <!-- Feature 2: song result cards -->
   <link rel="stylesheet" href="css/vibe.css" />      <!-- Feature 3: weekly vibe panel -->
+  <link rel="stylesheet" href="css/billboard.css" /> <!-- Billboard Top 10, under the vibe chart -->
   <link rel="stylesheet" href="css/chatbot.css" />   <!-- Feature 4: corner chatbot -->
 </head>
 <body>
@@ -62,6 +63,20 @@
       <div id="vibe-chart" class="vibe-chart" role="img" aria-label="Mood searches per day this week"></div> <!-- Bars drawn by vibe.js -->
       <div id="vibe-top" class="vibe-top"></div>          <!-- "Top mood this week" tags -->
     </section>
+
+    <!-- Billboard Top 10. Sits directly under the weekly vibe chart. Data is loaded by billboard.js. -->
+    <section id="billboard-section" class="billboard-section" aria-labelledby="billboard-heading">
+      <h2 id="billboard-heading">Billboard Top 10</h2>
+      <p class="billboard-summary">This week's top songs. Switch charts to see a genre.</p>
+      <div class="billboard-tabs" role="tablist" aria-label="Billboard charts">
+        <button type="button" class="billboard-tab is-active" role="tab" id="billboard-tab-hot-100" aria-selected="true" aria-controls="billboard-list" data-chart="hot-100" tabindex="0">Hot 100</button>
+        <button type="button" class="billboard-tab" role="tab" id="billboard-tab-rap" aria-selected="false" aria-controls="billboard-list" data-chart="rap" tabindex="-1">Hip-Hop/Rap</button>
+        <button type="button" class="billboard-tab" role="tab" id="billboard-tab-pop" aria-selected="false" aria-controls="billboard-list" data-chart="pop" tabindex="-1">Pop</button>
+        <button type="button" class="billboard-tab" role="tab" id="billboard-tab-country" aria-selected="false" aria-controls="billboard-list" data-chart="country" tabindex="-1">Country</button>
+      </div>
+      <p id="billboard-meta" class="billboard-meta"></p>
+      <div id="billboard-list" class="billboard-list" role="tabpanel" aria-labelledby="billboard-tab-hot-100" aria-live="polite"></div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -91,6 +106,7 @@
   <script src="js/results.js"></script>
   <script src="js/search.js"></script>
   <script src="js/vibe.js"></script>
+  <script src="js/billboard.js"></script>
   <script src="js/chatbot.js"></script>
   <script src="js/main.js"></script>
 </body>
