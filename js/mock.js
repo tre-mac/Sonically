@@ -1,4 +1,4 @@
-// ===== mock.js — fake backend responses, used only when CONFIG.USE_MOCK is true =====
+// ===== mock.js — fake backend responses, used for each feature whose CONFIG.MOCK switch is true =====
 // Each function returns the SAME shape as the real endpoint in docs/api-contract.md,
 // so switching to the real API needs no changes anywhere else.
 

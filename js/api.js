@@ -27,7 +27,7 @@ const Api = (() => {
   // Feature 1+2: mood text (+ taste profile) → songs. Backend also logs the mood for the weekly vibe.
   function recommend(mood) {
     const profile = Storage.getProfile();
-    if (CONFIG.USE_MOCK) return Mock.recommend(mood, profile);
+    if (CONFIG.MOCK.recommend) return Mock.recommend(mood, profile);
     return request("/recommend", {
       method: "POST",
       body: JSON.stringify({ userId: Storage.getUserId(), mood, profile }),
@@ -38,7 +38,7 @@ const Api = (() => {
   function sendChat(message, history) {
     const profile = Storage.getProfile();
     const recent = history.slice(-CONFIG.CHAT_HISTORY_LIMIT);          // Trim history to control Bedrock cost
-    if (CONFIG.USE_MOCK) return Mock.chat(message, recent, profile);
+    if (CONFIG.MOCK.chat) return Mock.chat(message, recent, profile);
     return request("/chat", {
       method: "POST",
       body: JSON.stringify({ userId: Storage.getUserId(), message, history: recent, profile }),
@@ -47,7 +47,7 @@ const Api = (() => {
 
   // Feature 3: this user's last 7 days of mood searches
   function getVibe() {
-    if (CONFIG.USE_MOCK) return Mock.vibe();
+    if (CONFIG.MOCK.vibe) return Mock.vibe();
     return request("/vibe?userId=" + encodeURIComponent(Storage.getUserId()), { method: "GET" });
   }
 

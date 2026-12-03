@@ -20,7 +20,7 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-`USE_MOCK: true` in `js/config.js` means every feature works with fake data, with no backend needed. When the AWS team gives you the API Gateway URL, paste it into `API_BASE_URL` and set `USE_MOCK: false`.
+`MOCK` in `js/config.js` has one switch per feature (`recommend`, `chat`, `vibe`). `true` means that feature uses fake data from `js/mock.js`, with no backend needed; `false` means it calls the live API at `API_BASE_URL`. Right now only `chat` is live. When `/recommend` or `/vibe` goes live, set its switch to `false`.
 
 ## Folder structure
 

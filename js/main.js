@@ -13,5 +13,5 @@ document.addEventListener("DOMContentLoaded", () => {
     Vibe.load();   // New userId → empty week
   });
 
-  if (CONFIG.USE_MOCK) console.info("[MBSR] Running with mock data. Set USE_MOCK=false in js/config.js to use the real API.");
+  console.info("[MBSR] Mock data per feature (true = mock, false = live API):", CONFIG.MOCK);
 });
