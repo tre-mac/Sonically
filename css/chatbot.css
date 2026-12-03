@@ -54,15 +54,25 @@
 .msg.user { background: var(--accent-2); color: var(--on-accent); align-self: flex-end; } /* Right side; black text on green */
 .msg.typing { color: var(--muted); font-style: italic; }                         /* "..." indicator */
 
-.chat-form { display: flex; border-top: 1px solid var(--surface-2); }
+.chat-form {
+  display: flex;
+  align-items: center;       /* Input and Send share one row and the same height */
+  flex-shrink: 0;            /* Messages scroll; the composer stays inside the panel */
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--surface-2);
+}
 .chat-form input {
   flex: 1;
-  padding: 12px;
+  min-width: 0;              /* Shrink inside the panel instead of overflowing it */
+  min-height: 72px;          /* Taller than the old 48px phone bar, easier to tap */
+  padding: 16px;
   border: none;
-  background: transparent;
+  background: var(--surface-2);
   color: var(--text);
   font-size: 0.95rem;        /* Inputs don't inherit font-size by default */
   font-family: inherit;
+  border-radius: 12px;
 }
 .chat-form input:focus { outline: none; }
 .chat-form input::placeholder { color: var(--muted); opacity: 1; }
@@ -71,22 +81,18 @@
   background: none;
   color: var(--accent-2);
   font-weight: 700;
+  font-family: inherit;
+  font-size: 1rem;
   padding: 0 16px;
+  min-height: 72px;          /* Match the input so the Send tap target is the same height */
   cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .chat-form button:hover,
 .chat-form button:active { color: var(--accent-hover); }
 
 @media (max-width: 600px) {
   .chat-panel { right: 8px; left: 8px; width: auto; height: 70vh; } /* Near full-width on phones */
-  .chat-form { padding: 8px; gap: 8px; }
-  .chat-form input {
-    min-width: 0;            /* Lets the input shrink inside flex instead of overflowing */
-    min-height: 48px;        /* Comfortable tap target */
-    padding: 12px 14px;
-    font-size: 16px;         /* 16px+ stops iOS Safari from auto-zooming on focus */
-    background: var(--surface-2);
-    border-radius: 12px;
-  }
-  .chat-form button { min-height: 48px; font-size: 1rem; }
+  .chat-form input { font-size: 16px; } /* 16px+ stops iOS Safari from auto-zooming on focus */
 }
