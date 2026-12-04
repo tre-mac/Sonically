@@ -1,10 +1,10 @@
-/* ===== billboard.css — Billboard Top 10, directly under the weekly vibe chart ===== */
+/* ===== billboard.css — Billboard Top 10, under the underground list ===== */
 
 .billboard-section {
   background: var(--surface);
   border-radius: var(--radius);
   padding: 24px;
-  margin-top: 24px;          /* Sits directly under the vibe chart card */
+  margin-top: 24px;          /* Sits directly under the underground list */
 }
 
 .billboard-summary {

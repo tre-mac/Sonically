@@ -6,8 +6,6 @@
 /js/search.js           @search-owner
 /css/results.css        @results-owner
 /js/results.js          @results-owner
-/css/vibe.css           @vibe-owner
-/js/vibe.js             @vibe-owner
 /css/chatbot.css        @chatbot-owner
 /js/chatbot.js          @chatbot-owner
 /docs/api-contract.md   @frontend-lead @backend-lead

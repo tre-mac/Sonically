@@ -4,7 +4,7 @@
   background: var(--surface);
   border-radius: var(--radius);
   padding: 24px;
-  margin-top: 24px;          /* Sits under the vibe chart, above Billboard */
+  margin-top: 48px;          /* First card under search; same offset the weekly chart used */
 }
 
 .underground-summary {
