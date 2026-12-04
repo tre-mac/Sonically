@@ -4,8 +4,7 @@
 ## Feature
 - [ ] 1. Search
 - [ ] 2. Results
-- [ ] 3. Weekly vibe
-- [ ] 4. Chatbot
+- [ ] 3. Chatbot
 - [ ] Shared / other
 
 ## Checklist

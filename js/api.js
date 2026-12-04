@@ -24,7 +24,7 @@ const Api = (() => {
     }
   }
 
-  // Feature 1+2: mood text (+ taste profile) → songs. Backend also logs the mood for the weekly vibe.
+  // Feature 1+2: mood text (+ taste profile) → songs.
   function recommend(mood) {
     const profile = Storage.getProfile();
     if (CONFIG.MOCK.recommend) return Mock.recommend(mood, profile);
@@ -45,11 +45,5 @@ const Api = (() => {
     });
   }
 
-  // Feature 3: this user's last 7 days of mood searches
-  function getVibe() {
-    if (CONFIG.MOCK.vibe) return Mock.vibe();
-    return request("/vibe?userId=" + encodeURIComponent(Storage.getUserId()), { method: "GET" });
-  }
-
-  return { recommend, sendChat, getVibe };
+  return { recommend, sendChat };
 })();
