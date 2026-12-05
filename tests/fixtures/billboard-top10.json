@@ -1,0 +1,94 @@
+{
+  "fetchedAt": "2099-01-01T00:00:00Z",
+  "source": "https://www.billboard.com/charts/",
+  "charts": {
+    "hot-100": {
+      "key": "hot-100",
+      "name": "Billboard Hot 100",
+      "url": "https://www.billboard.com/charts/hot-100/",
+      "date": "2026-12-05",
+      "songs": [
+        {
+          "rank": 1,
+          "title": "Hot Fixture Alpha",
+          "artist": "Hot Artist",
+          "image": "",
+          "spotifyUrl": "https://open.spotify.com/search/Hot%20Fixture%20Alpha"
+        },
+        {
+          "rank": 2,
+          "title": "Hot Fixture Beta",
+          "artist": "Hot Artist",
+          "image": "",
+          "spotifyUrl": "https://open.spotify.com/search/Hot%20Fixture%20Beta"
+        }
+      ]
+    },
+    "rap": {
+      "key": "rap",
+      "name": "Hot Rap Songs",
+      "url": "https://www.billboard.com/charts/rap-song/",
+      "date": "2026-12-05",
+      "songs": [
+        {
+          "rank": 1,
+          "title": "Rap Fixture Alpha",
+          "artist": "Rap Artist",
+          "image": "",
+          "spotifyUrl": "https://open.spotify.com/search/Rap%20Fixture%20Alpha"
+        },
+        {
+          "rank": 2,
+          "title": "Rap Fixture Beta",
+          "artist": "Rap Artist",
+          "image": "",
+          "spotifyUrl": "https://open.spotify.com/search/Rap%20Fixture%20Beta"
+        }
+      ]
+    },
+    "pop": {
+      "key": "pop",
+      "name": "Pop Airplay",
+      "url": "https://www.billboard.com/charts/pop-songs/",
+      "date": "2026-12-05",
+      "songs": [
+        {
+          "rank": 1,
+          "title": "Pop Fixture Alpha",
+          "artist": "Pop Artist",
+          "image": "",
+          "spotifyUrl": "https://open.spotify.com/search/Pop%20Fixture%20Alpha"
+        },
+        {
+          "rank": 2,
+          "title": "Pop Fixture Beta",
+          "artist": "Pop Artist",
+          "image": "",
+          "spotifyUrl": "https://open.spotify.com/search/Pop%20Fixture%20Beta"
+        }
+      ]
+    },
+    "country": {
+      "key": "country",
+      "name": "Hot Country Songs",
+      "url": "https://www.billboard.com/charts/country-songs/",
+      "date": "2026-12-05",
+      "songs": [
+        {
+          "rank": 1,
+          "title": "Country Fixture Alpha",
+          "artist": "Country Artist",
+          "image": "",
+          "spotifyUrl": "https://open.spotify.com/search/Country%20Fixture%20Alpha"
+        },
+        {
+          "rank": 2,
+          "title": "Country Fixture Beta",
+          "artist": "Country Artist",
+          "image": "",
+          "spotifyUrl": "https://open.spotify.com/search/Country%20Fixture%20Beta"
+        }
+      ]
+    }
+  }
+}

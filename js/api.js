@@ -17,7 +17,7 @@ const Api = (() => {
       if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`); // Uses Lambda's {error} message if present
       return data;
     } catch (err) {
-      if (err.name === "AbortError") throw new Error("The server took too long. Try again.");
+      if (err.name === "AbortError") throw new Error("The server took too long. Try again.", { cause: err });
       throw err;
     } finally {
       clearTimeout(timer);                                            // Always clean up the timeout
