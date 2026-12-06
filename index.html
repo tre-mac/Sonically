@@ -94,8 +94,9 @@
     </form>
   </aside>
 
-  <!-- Scripts load in dependency order: config → shared helpers → features → main (wires everything) -->
-  <script src="js/config.js"></script>    <!-- API URL + mock switch -->
+  <!-- Scripts load in dependency order: config → reporting → shared helpers → features → main -->
+  <script src="js/config.js"></script>    <!-- API URL, mock switch, optional Sentry DSN -->
+  <script src="js/sentry.js"></script>    <!-- Error reporting. Does nothing until SENTRY_DSN is set, and never on localhost -->
   <script src="js/storage.js"></script>   <!-- userId + taste profile in localStorage -->
   <script src="js/mock.js"></script>      <!-- Fake responses so frontend works before backend is live -->
   <script src="js/api.js"></script>       <!-- ONLY file that talks to the backend -->

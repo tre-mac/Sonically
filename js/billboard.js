@@ -170,15 +170,39 @@ const Billboard = (() => {
     }));
   }
 
-  async function fetchPayload(url) {
+  // source is "live" or "snapshot". A failure is reported and then ignored, so the
+  // other copy can still fill the section. Nothing about the songs is sent.
+  function reportLoadFailure(source, failure, status) {
+    try {
+      const client = globalThis.SentryClient;
+      if (!client || typeof client.captureApiFailure !== "function") return;
+      client.captureApiFailure({ feature: "billboard", failure: failure, status: status, source: source });
+    } catch { /* the chart fallback does not depend on reporting */ }
+  }
+
+  async function fetchPayload(url, source) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
       const response = await fetch(url, { cache: "no-cache", signal: controller.signal });
-      if (!response.ok) return null;
-      const data = await response.json();
-      return payloadOk(data) ? data : null;
-    } catch {
+      if (!response.ok) {
+        reportLoadFailure(source, "http", response.status);
+        return null;
+      }
+      let data;
+      try {
+        data = await response.json();
+      } catch (err) {
+        reportLoadFailure(source, err && err.name === "AbortError" ? "timeout" : "shape", response.status);
+        return null;
+      }
+      if (!payloadOk(data)) {
+        reportLoadFailure(source, "shape", response.status);
+        return null;
+      }
+      return data;
+    } catch (err) {
+      reportLoadFailure(source, err && err.name === "AbortError" ? "timeout" : "network", null);
       return null;
     } finally {
       clearTimeout(timer);
@@ -195,8 +219,8 @@ const Billboard = (() => {
     setTabsEnabled(false);
     showMessage("Loading Billboard charts…", false);
 
-    const snapshotPromise = fetchPayload(SNAPSHOT_URL);
-    const livePromise = fetchPayload(LIVE_URL);
+    const snapshotPromise = fetchPayload(SNAPSHOT_URL, "snapshot");
+    const livePromise = fetchPayload(LIVE_URL, "live");
 
     const snapshot = await snapshotPromise;
     if (snapshot) applyPayload(snapshot);
