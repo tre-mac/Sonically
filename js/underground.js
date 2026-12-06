@@ -121,15 +121,38 @@ const Underground = (() => {
     return !!(data && Array.isArray(data.songs) && data.songs.some((song) => song && song.title && song.artist));
   }
 
-  async function fetchPayload(url) {
+  // source is "live" or "snapshot". Reporting a failure does not change the fallback.
+  function reportLoadFailure(source, failure, status) {
+    try {
+      const client = globalThis.SentryClient;
+      if (!client || typeof client.captureApiFailure !== "function") return;
+      client.captureApiFailure({ feature: "underground", failure: failure, status: status, source: source });
+    } catch { /* the list still falls back to the other copy */ }
+  }
+
+  async function fetchPayload(url, source) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
       const response = await fetch(url, { cache: "no-cache", signal: controller.signal });
-      if (!response.ok) return null;
-      const data = await response.json();
-      return payloadOk(data) ? data : null;
-    } catch {
+      if (!response.ok) {
+        reportLoadFailure(source, "http", response.status);
+        return null;
+      }
+      let data;
+      try {
+        data = await response.json();
+      } catch (err) {
+        reportLoadFailure(source, err && err.name === "AbortError" ? "timeout" : "shape", response.status);
+        return null;
+      }
+      if (!payloadOk(data)) {
+        reportLoadFailure(source, "shape", response.status);
+        return null;
+      }
+      return data;
+    } catch (err) {
+      reportLoadFailure(source, err && err.name === "AbortError" ? "timeout" : "network", null);
       return null;
     } finally {
       clearTimeout(timer);
@@ -138,8 +161,8 @@ const Underground = (() => {
 
   async function load() {
     showMessage("Loading underground songs…", false);
-    const snapshotPromise = fetchPayload(SNAPSHOT_URL);
-    const livePromise = fetchPayload(LIVE_URL);
+    const snapshotPromise = fetchPayload(SNAPSHOT_URL, "snapshot");
+    const livePromise = fetchPayload(LIVE_URL, "live");
     const snapshot = await snapshotPromise;
     if (snapshot) render(snapshot);
     const live = await livePromise;

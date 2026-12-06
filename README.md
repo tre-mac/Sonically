@@ -11,7 +11,7 @@ Mood-based song recommendations. Describe how you feel, get a soundtrack. Built 
 | 3 | Weekly vibe chart | `#vibe-section` | `css/vibe.css`, `js/vibe.js` |
 | 4 | Corner chatbot (builds the taste profile) | `#chat-panel` | `css/chatbot.css`, `js/chatbot.js` |
 
-Shared: `css/base.css` (colors and layout), `js/config.js` (API URL and mock switch), `js/storage.js` (anonymous ID and profile), `js/api.js` (all backend calls), `js/mock.js` (fake data), `js/main.js` (startup).
+Shared: `css/base.css` (colors and layout), `js/config.js` (API URL, mock switch, and optional Sentry DSN), `js/sentry.js` (error reporting, off until a DSN is set), `js/storage.js` (anonymous ID and profile), `js/api.js` (all backend calls), `js/mock.js` (fake data), `js/main.js` (startup).
 
 ## Run locally
 
@@ -21,6 +21,45 @@ python3 -m http.server 8000
 ```
 
 `MOCK` in `js/config.js` has one switch per feature (`recommend`, `chat`, `vibe`). `true` means that feature uses fake data from `js/mock.js`, with no backend needed; `false` means it calls the live API at `API_BASE_URL`. Right now only `chat` is live. When `/recommend` or `/vibe` goes live, set its switch to `false`.
+
+## Error reporting (Sentry)
+
+The page can report JavaScript errors to [Sentry](https://sentry.io). Nothing is sent until you add a DSN, and local development never reports.
+
+### Turn it on
+
+1. Create a free Sentry account and a project. Choose the **Browser JavaScript** platform.
+2. Copy the project's DSN. It looks like `https://<public key>@o<org>.ingest.sentry.io/<project id>`.
+3. Paste it into `SENTRY_DSN` in `js/config.js`. Keep the quotes. An empty string keeps reporting off.
+4. Deploy as usual (merge to `main`; CodePipeline publishes the static files). Events show up after a real visitor hits an error on the deployed site.
+
+The browser SDK is pinned to version 11.23.0 in `js/sentry.js` (the CDN URL and its integrity hash). It stays on that version until those two lines change.
+
+Optional settings in the same `CONFIG` object:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `SENTRY_ENVIRONMENT` | `"production"` | Environment name stored on each event. Letters, numbers, `.`, `_`, and `-` only. |
+| `SENTRY_RELEASE` | `""` | Release name, such as a git sha. Empty means the field is omitted. |
+| `SENTRY_SAMPLE_RATE` | `1` | Fraction of events to send, from `0` to `1`. |
+
+In the Sentry project, open **Security & Privacy** and turn on **Prevent Storing of IP Addresses**. If the project has an allowed-domains list, add the CloudFront hostname so events are only accepted from that host.
+
+The DSN is a public client key. It is safe to commit (the browser has to be able to read it) and it is not an AWS or Spotify secret. Anyone who can load the site can see it, so keep Sentry's rate limits on. To turn reporting back off, set `SENTRY_DSN` to `""` again.
+
+### What is reported
+
+- Uncaught errors and unhandled promise rejections.
+- Failed calls made by `js/api.js`: timeouts, non-2xx responses, and a 200 whose JSON is the wrong shape. Each event is tagged with the feature (`recommend`, `chat`, or `vibe`) and, when there is one, the HTTP status (`http_status`).
+- Failed Billboard and underground chart loads (the GitHub copy and the file shipped with the site), tagged `billboard` or `underground`, plus `source` of `live` or `snapshot`. A live fetch that fails is reported even when the saved copy still draws the list.
+
+`localhost`, `127.0.0.1`, and `file://` never load the SDK, so `python3 -m http.server` and the browser smoke test do not contact Sentry. If the CDN script fails to load, the page keeps working and simply does not report.
+
+### What is not reported
+
+Chat message text, chat replies, mood and search text, the taste profile, and the anonymous user id are not sent. Request and response bodies are not sent. Query strings are stripped, so the `userId` on `GET /vibe` is not included. Cookies, the user record, and console arguments are off. Keystroke breadcrumbs are dropped. The SDK in use is the errors-only browser bundle (no session replay and no tracing), loaded from `https://browser.sentry-cdn.com` only after the DSN and host checks pass.
+
+This repo has no Content Security Policy. If you add one, allow `https://browser.sentry-cdn.com` in `script-src` and `https://*.ingest.sentry.io` plus `https://*.ingest.us.sentry.io` in `connect-src`.
 
 ## Folder structure
 
@@ -34,7 +73,8 @@ SONICALLY/
 │   ├── vibe.css            # Feature 3
 │   └── chatbot.css         # Feature 4
 ├── js/
-│   ├── config.js           # API URL, mock switch, limits
+│   ├── config.js           # API URL, mock switch, limits, optional Sentry DSN
+│   ├── sentry.js           # Error reporting. Off until SENTRY_DSN is set
 │   ├── storage.js          # localStorage: userId + taste profile
 │   ├── mock.js             # Fake API responses (same shapes as the real API)
 │   ├── api.js              # The ONLY file that calls fetch()
@@ -69,5 +109,6 @@ git push -u origin feature/vibe-chart    # Then open a PR on GitHub
 ## Security rules
 
 - Never commit AWS keys, the Spotify client secret, or `.env` files. Everything in this repo is public in the browser.
+- `SENTRY_DSN` is a public Sentry client key, not an AWS secret. Leave it empty until the steps under "Error reporting" are done.
 - The browser never calls Bedrock or Spotify directly. Every call goes through API Gateway → Lambda.
 - API data is rendered with `textContent`, never `innerHTML`, so a song title can't inject scripts.
