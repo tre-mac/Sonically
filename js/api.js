@@ -15,12 +15,11 @@ const Api = (() => {
   function shapeOk(feature, data) {
     if (feature === "recommend") return Boolean(data) && Array.isArray(data.songs);
     if (feature === "chat") return Boolean(data) && typeof data.reply === "string";
-    if (feature === "vibe") return Boolean(data) && Array.isArray(data.days);
     return true;
   }
 
   // Shared request helper: adds JSON headers, a timeout, and turns HTTP errors into thrown Errors.
-  // `feature` is recommend, chat, or vibe. It is a tag on the error report, not part of the URL.
+  // `feature` is recommend or chat. It is a tag on the error report, not part of the URL.
   async function request(path, options = {}, feature) {
     const controller = new AbortController();                         // Lets us cancel a hung request
     const timer = setTimeout(() => controller.abort(), CONFIG.REQUEST_TIMEOUT_MS);
@@ -56,7 +55,7 @@ const Api = (() => {
     }
   }
 
-  // Feature 1+2: mood text (+ taste profile) → songs. Backend also logs the mood for the weekly vibe.
+  // Feature 1+2: mood text (+ taste profile) → songs.
   function recommend(mood) {
     const profile = Storage.getProfile();
     if (CONFIG.MOCK.recommend) return Mock.recommend(mood, profile);
@@ -77,11 +76,5 @@ const Api = (() => {
     }, "chat");
   }
 
-  // Feature 3: this user's last 7 days of mood searches
-  function getVibe() {
-    if (CONFIG.MOCK.vibe) return Mock.vibe();
-    return request("/vibe?userId=" + encodeURIComponent(Storage.getUserId()), { method: "GET" }, "vibe");
-  }
-
-  return { recommend, sendChat, getVibe };
+  return { recommend, sendChat };
 })();

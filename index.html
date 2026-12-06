@@ -11,7 +11,6 @@
   <link rel="stylesheet" href="css/base.css" />      <!-- Colors, fonts, page layout (shared) -->
   <link rel="stylesheet" href="css/search.css" />    <!-- Feature 1: mood search bar -->
   <link rel="stylesheet" href="css/results.css" />   <!-- Feature 2: song result cards -->
-  <link rel="stylesheet" href="css/vibe.css" />      <!-- Feature 3: weekly vibe panel -->
   <link rel="stylesheet" href="css/underground.css" /> <!-- Rising underground hip-hop, above Billboard -->
   <link rel="stylesheet" href="css/billboard.css" /> <!-- Billboard Top 10, under the underground list -->
   <link rel="stylesheet" href="css/chatbot.css" />   <!-- Feature 4: corner chatbot -->
@@ -22,7 +21,6 @@
     <a href="#" class="logo">Sonically<span>.</span></a>
     <nav class="nav">
       <a href="#search-section">Find songs</a>          <!-- Jumps to the search area -->
-      <a href="#vibe-section">My week</a>               <!-- Jumps to the weekly vibe panel -->
     </nav>
   </header>
 
@@ -54,17 +52,6 @@
       <div id="results-grid" class="results-grid"></div>  <!-- Song cards are injected here by results.js -->
     </section>
 
-    <!-- ===== FEATURE 3: Weekly vibe (owner: vibe teammate) ===== -->
-    <section id="vibe-section" class="vibe-section">
-      <div class="vibe-header">
-        <h2>Your week in vibes</h2>
-        <button type="button" id="vibe-refresh" class="text-btn">Refresh</button> <!-- Re-fetches GET /vibe -->
-      </div>
-      <p id="vibe-summary" class="vibe-summary">Search a few moods and your week will show up here.</p>
-      <div id="vibe-chart" class="vibe-chart" role="img" aria-label="Mood searches per day this week"></div> <!-- Bars drawn by vibe.js -->
-      <div id="vibe-top" class="vibe-top"></div>          <!-- "Top mood this week" tags -->
-    </section>
-
     <!-- Underground top 5. Sits directly above the Billboard section. Data is loaded by underground.js. -->
     <section id="underground-section" class="underground-section" aria-labelledby="underground-heading">
       <h2 id="underground-heading">Underground songs on the rise</h2>
@@ -94,11 +81,11 @@
   </footer>
 
   <!-- ===== FEATURE 4: Chatbot widget (owner: chatbot teammate) ===== -->
-  <button id="chat-toggle" class="chat-toggle" aria-label="Open music chat" aria-expanded="false">💬</button>
+  <button type="button" id="chat-toggle" class="chat-toggle" aria-label="Open music chat" aria-expanded="false">💬</button>
   <aside id="chat-panel" class="chat-panel" hidden>      <!-- hidden until the toggle is clicked -->
     <div class="chat-header">
       <span>Timmy's Space</span>
-      <button id="chat-close" class="chat-close" aria-label="Close chat">×</button>
+      <button type="button" id="chat-close" class="chat-close" aria-label="Close chat">×</button>
     </div>
     <div id="chat-messages" class="chat-messages"></div> <!-- Message bubbles go here -->
     <form id="chat-form" class="chat-form" autocomplete="off">
@@ -116,7 +103,6 @@
   <script src="js/spotify.js"></script>  <!-- Spotify URL helper for every song link -->
   <script src="js/results.js"></script>
   <script src="js/search.js"></script>
-  <script src="js/vibe.js"></script>
   <script src="js/underground.js"></script>
   <script src="js/billboard.js"></script>
   <script src="js/chatbot.js"></script>

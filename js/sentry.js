@@ -15,7 +15,7 @@ const SentryClient = (() => {
   const SDK_INTEGRITY = "sha384-MtzG1gXhWq9kOAjItv8+pCbKKAtbSp5/ufU9l+9ZqWgt7T584e4fv3vhon1PJ1Py";
   const MAX_QUEUED = 20;
 
-  const FEATURES = ["recommend", "chat", "vibe", "billboard", "underground"];
+  const FEATURES = ["recommend", "chat", "billboard", "underground"];
   const FAILURES = ["timeout", "http", "network", "shape"];
   // Keys whose values are user content or identifiers. Matched exactly, lowercased.
   const SENSITIVE_KEYS = {
@@ -436,7 +436,7 @@ const SentryClient = (() => {
     loadSdk();
   }
 
-  // Called for a failed recommend / chat / vibe / chart request.
+  // Called for a failed recommend, chat, or chart request.
   // Only the allowlisted fields above are kept; anything else the caller
   // passes (a path, a body, an error message) is ignored.
   function captureApiFailure(details) {

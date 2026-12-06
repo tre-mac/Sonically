@@ -1,4 +1,4 @@
-// ===== billboard.js — Billboard Top 10 under the weekly vibe chart =====
+// ===== billboard.js — Billboard Top 10 under the underground list =====
 //
 // Billboard has no public API and does not allow the browser to fetch
 // billboard.com (the response is locked to their own origin). The charts are

@@ -14,7 +14,6 @@ const Search = (() => {
     try {
       const data = await Api.recommend(mood);                      // POST /recommend (or mock)
       Results.render(mood, data);
-      document.dispatchEvent(new CustomEvent("mbsr:searched"));    // Tells vibe.js a new mood was logged
     } catch (err) {
       Results.showError(err.message || "Something went wrong. Try again.");
     } finally {

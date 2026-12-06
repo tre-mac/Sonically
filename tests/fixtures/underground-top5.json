@@ -1,0 +1,42 @@
+{
+  "fetchedAt": "2099-01-01T00:00:00Z",
+  "source": "Spotify Fresh Finds Hip-Hop",
+  "sourceUrl": "https://open.spotify.com/playlist/37i9dQZF1DWW4igXXl2Qkp",
+  "songs": [
+    {
+      "rank": 1,
+      "title": "Underground Fixture One",
+      "artist": "Underground Artist",
+      "image": "",
+      "spotifyUrl": "https://open.spotify.com/search/Underground%20Fixture%20One"
+    },
+    {
+      "rank": 2,
+      "title": "Underground Fixture Two",
+      "artist": "Underground Artist",
+      "image": "",
+      "spotifyUrl": "https://open.spotify.com/search/Underground%20Fixture%20Two"
+    },
+    {
+      "rank": 3,
+      "title": "Underground Fixture Three",
+      "artist": "Underground Artist",
+      "image": "",
+      "spotifyUrl": "https://open.spotify.com/search/Underground%20Fixture%20Three"
+    },
+    {
+      "rank": 4,
+      "title": "Underground Fixture Four",
+      "artist": "Underground Artist",
+      "image": "",
+      "spotifyUrl": "https://open.spotify.com/search/Underground%20Fixture%20Four"
+    },
+    {
+      "rank": 5,
+      "title": "Underground Fixture Five",
+      "artist": "Underground Artist",
+      "image": "",
+      "spotifyUrl": "https://open.spotify.com/search/Underground%20Fixture%20Five"
+    }
+  ]
+}

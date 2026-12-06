@@ -41,23 +41,5 @@ const Mock = (() => {
     };
   }
 
-  // Mirrors GET /vibe
-  async function vibe() {
-    await wait(500);
-    return {
-      days: [
-        { date: "Mon", count: 2, topMood: "focused" },
-        { date: "Tue", count: 0, topMood: null },
-        { date: "Wed", count: 4, topMood: "stressed" },
-        { date: "Thu", count: 1, topMood: "chill" },
-        { date: "Fri", count: 3, topMood: "hyped" },
-        { date: "Sat", count: 5, topMood: "happy" },
-        { date: "Sun", count: 1, topMood: "chill" },
-      ],
-      topMoods: ["happy", "stressed", "chill"],
-      summary: "Mostly upbeat this week, with a stressful midweek stretch.",
-    };
-  }
-
-  return { recommend, chat, vibe };
+  return { recommend, chat };
 })();

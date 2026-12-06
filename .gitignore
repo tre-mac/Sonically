@@ -10,5 +10,11 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Dependencies (if anyone adds tooling later)
+# Dependencies (dev tooling only; the site has no build step)
 node_modules/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
