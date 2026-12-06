@@ -1,10 +1,10 @@
 ---
 name: Feature task
-about: A piece of work for one of the four frontend features
+about: A piece of work for one of the frontend features
 labels: enhancement
 ---
 
-**Feature area:** Search / Results / Weekly vibe / Chatbot
+**Feature area:** Search / Results / Chatbot
 
 **What needs to be built**
 
