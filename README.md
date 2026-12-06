@@ -21,6 +21,19 @@ python3 -m http.server 8000
 
 `MOCK` in `js/config.js` has one switch per feature (`recommend`, `chat`). `true` means that feature uses fake data from `js/mock.js`, with no backend needed; `false` means it calls the live API at `API_BASE_URL`. Right now only `chat` is live. When `/recommend` goes live, set its switch to `false`.
 
+## Checks
+
+`.github/workflows/ci.yml` lints the site and runs a browser smoke test on every pull request and on every push to `main`. `package.json` is dev tooling only. The site is still plain HTML/CSS/JS and still has no build step.
+
+```bash
+npm ci
+npm run lint                      # ESLint, Stylelint, and html-validate
+npx playwright install chromium
+npm test                          # Playwright smoke test
+```
+
+`npm test` starts `python3 -m http.server` itself. The smoke test stubs Billboard, underground, and API requests, so it does not call the live `/chat` backend or any paid API.
+
 ## Folder structure
 
 ```
