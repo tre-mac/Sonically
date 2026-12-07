@@ -4,9 +4,9 @@ Mood-based song recommendations. Describe how you feel, get a soundtrack. Built 
 
 ## Documentation
 
-- [Architecture](Architecture.md) explains how the page, API Gateway, chart data, Sentry, CI, and deploy fit together.
-- [Project overview](project-overview.md) covers who the app is for, how to run it, and how to contribute.
-- [About the team](abouttheteam.md) lists the collaborators and what git history shows so far.
+- [Architecture](Architecture.md)
+- [Project overview](project-overview.md)
+- [About the team](abouttheteam.md)
 
 ## Features
 
