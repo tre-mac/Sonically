@@ -2,6 +2,12 @@
 
 Mood-based song recommendations. Describe how you feel, get a soundtrack. Built with plain HTML/CSS/JS and deployed by CodePipeline (Source → Deploy) to S3 + CloudFront.
 
+## Documentation
+
+- [Architecture](Architecture.md) explains how the page, API Gateway, chart data, Sentry, CI, and deploy fit together.
+- [Project overview](project-overview.md) covers who the app is for, how to run it, and how to contribute.
+- [About the team](abouttheteam.md) lists the collaborators and what git history shows so far.
+
 ## Features
 
 | # | Feature | HTML section | Files |
@@ -78,6 +84,9 @@ This repo has no Content Security Policy. If you add one, allow `https://browser
 ```
 SONICALLY/
 ├── index.html              # Page markup
+├── Architecture.md         # How the site is built
+├── project-overview.md     # What it is, how to run it, how to contribute
+├── abouttheteam.md         # Collaborators and git history
 ├── css/
 │   ├── base.css            # Design tokens, header/footer, shared classes
 │   ├── search.css          # Feature 1
@@ -88,7 +97,7 @@ SONICALLY/
 │   ├── sentry.js           # Error reporting. Off until SENTRY_DSN is set
 │   ├── storage.js          # localStorage: userId + taste profile
 │   ├── mock.js             # Fake API responses (same shapes as the real API)
-│   ├── api.js              # The ONLY file that calls fetch()
+│   ├── api.js              # The only file that calls the API Gateway
 │   ├── search.js           # Feature 1
 │   ├── results.js          # Feature 2
 │   ├── chatbot.js          # Chatbot
