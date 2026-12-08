@@ -19,7 +19,18 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-`MOCK` in `js/config.js` has one switch per feature (`recommend`, `chat`). `true` means that feature uses fake data from `js/mock.js`, with no backend needed; `false` means it calls the live API at `API_BASE_URL`. Right now only `chat` is live. When `/recommend` goes live, set its switch to `false`.
+`MOCK` in `js/config.js` has one switch per feature (`recommend`, `chat`). `true` means that feature uses fake data from `js/mock.js`, with no backend needed; `false` means it calls the live API at `API_BASE_URL`. Both are live: the search bar calls `POST /recommend` and the chatbot calls `POST /chat`, both on `API_BASE_URL`. The Recommend Lambda behind `/recommend` searches the Bedrock knowledge base. Set a switch back to `true` to work on that feature without AWS. `docs/api-contract.md` lists the `/recommend` response shapes the page can read. They do not depend on which Bedrock model the knowledge base uses.
+
+## Recommend Lambda
+
+`lambda/recommend/lambda_function.py` is the code for the Lambda behind the search bar. It searches the Bedrock knowledge base (`Retrieve`), asks a model to pick songs from the results (the Converse API, which works with any Bedrock text model), and returns the `{ moodTag, songs }` shape in `docs/api-contract.md`. It needs no packages beyond the `boto3` the Python runtime provides. Paste it into the Lambda console's code editor, or upload it as a .zip.
+
+- Runtime: Python 3.12 or later. Handler: `lambda_function.lambda_handler`. Timeout: 30 seconds.
+- Environment variables: `KNOWLEDGE_BASE_ID` and `MODEL_ID` (a model ID, inference profile ID, or ARN) are required. `NUM_RESULTS`, `MAX_SONGS`, `MAX_TOKENS`, and `TEMPERATURE` are optional.
+- The execution role needs `bedrock:Retrieve` on the knowledge base and `bedrock:InvokeModel` on the model (and, for an inference profile, on the profile and the models it routes to).
+- It sits behind the `POST /recommend` route on the API Gateway HTTP API (Lambda integration, payload format 2.0). CORS is set on the API, not in the code.
+
+This folder is not deployed by the pipeline to Lambda. Changes here have to be copied to the function by hand.
 
 ## Checks
 
@@ -32,7 +43,7 @@ npx playwright install chromium
 npm test                          # Playwright smoke test
 ```
 
-`npm test` starts `python3 -m http.server` itself. The smoke test stubs Billboard, underground, and API requests, so it does not call the live `/chat` backend or any paid API.
+`npm test` starts `python3 -m http.server` itself. The smoke test stubs Billboard, underground, API Gateway, and Lambda function URL requests, so it does not call the live `/chat` backend, the Recommend Lambda, or any paid API.
 
 ## Error reporting (Sentry)
 
@@ -93,6 +104,9 @@ SONICALLY/
 │   ├── results.js          # Feature 2
 │   ├── chatbot.js          # Chatbot
 │   └── main.js             # Boots every feature
+├── lambda/
+│   └── recommend/
+│       └── lambda_function.py  # Recommend Lambda: knowledge base search → songs
 ├── docs/
 │   └── api-contract.md     # Request/response shapes agreed with the backend team
 └── .github/
@@ -120,5 +134,5 @@ git push -u origin feature/search-chips  # Then open a PR on GitHub
 
 - Never commit AWS keys, the Spotify client secret, or `.env` files. Everything in this repo is public in the browser.
 - `SENTRY_DSN` is a public Sentry client key, not an AWS secret. Leave it empty until the steps under "Error reporting" are done.
-- The browser never calls Bedrock or Spotify directly. Every call goes through API Gateway → Lambda.
+- The browser never calls Bedrock or Spotify directly. Every call goes through a Lambda, via API Gateway.
 - API data is rendered with `textContent`, never `innerHTML`, so a song title can't inject scripts.
