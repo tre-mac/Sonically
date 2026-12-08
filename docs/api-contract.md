@@ -2,7 +2,7 @@
 
 This is the agreement between the frontend repo and the AWS backend team. If a shape changes, update this file **in the same PR** as `js/api.js` and `js/mock.js`.
 
-Base URL: the API Gateway invoke URL, set in `js/config.js`.
+Base URL: the API Gateway invoke URL (`API_BASE_URL` in `js/config.js`). `POST /recommend` is a route on that API with a Lambda proxy integration (payload format 2.0) to the Recommend Lambda. If `RECOMMEND_URL` is set, the search bar calls that full URL instead (for example a Lambda function URL, whose own CORS settings must then allow `POST`, the `content-type` header, and the origins listed below).
 All requests and responses are JSON. Errors return `{ "error": "message" }` with a 4xx/5xx status.
 CORS must allow the CloudFront domain (and `http://localhost:8000` during development).
 
@@ -37,7 +37,21 @@ CORS must allow the CloudFront domain (and `http://localhost:8000` during develo
 }
 ```
 - `moodTag`: normalized label (happy, chill, focused, hyped, sad, stressed, heartbroken, angry). The backend also writes `{userId, timestamp, moodTag}` to the mood-history table for `/vibe`.
-- `reason`: optional
+- `reason`, `albumArt`, `spotifyUrl`: optional. Without a Spotify `spotifyUrl` the card links to a Spotify search for the title and artist.
+
+**Other accepted responses**
+
+The Recommend Lambda queries the Bedrock knowledge base. The shape above is preferred, but `js/api.js` also accepts what Bedrock generated, whichever model the knowledge base uses:
+
+- The text from `RetrieveAndGenerate` (`{ "output": { "text": "..." } }`), from the Converse API (`{ "output": { "message": { "content": [{ "text": "..." }] } } }`), or a raw `InvokeModel` body (`choices`, `results`, `outputs`, `generations`, `content`).
+- Or the Lambda's own `{ "answer": "..." }` / `{ "text": "..." }`.
+- The text can hold JSON (an array of songs, or `{ "songs": [...] }`, in or out of ``` fences), or a list with one song per line: `1. "Title" by Artist - why it fits` or `- Title - Artist`.
+- Song fields may be named `title`/`song`/`name`/`track` and `artist`/`artists`/`by`.
+- A non-proxy integration's `{ "statusCode": 200, "body": "<json string>" }` is unwrapped. A `statusCode` of 400 or more inside it counts as an error.
+
+If no song list can be read, the page shows "No songs found". The text is not shown on the page.
+
+API Gateway HTTP APIs stop waiting for a Lambda after at most 30 seconds. The browser stops waiting after `RECOMMEND_TIMEOUT_MS` in `js/config.js` (29 seconds).
 
 ---
 

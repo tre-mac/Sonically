@@ -1,6 +1,7 @@
 // Browser smoke test for the static page. Chart JSON is replaced with fixtures
 // (the page otherwise reads the billboard-data branch), and any call to API
-// Gateway is answered here. Nothing in this file reaches /chat or a paid API.
+// Gateway or a Lambda function URL is answered here. Nothing in this file
+// reaches /chat, the Recommend Lambda, or a paid API.
 // The weekly vibe section is not asserted, so removing it does not fail this
 // suite unless the page throws.
 import { readFileSync } from "node:fs";
@@ -55,6 +56,13 @@ async function stubNetwork(page, unexpected) {
     const { hostname, pathname } = new URL(url);
     if (isLocal(url)) {
       await route.continue();
+      return;
+    }
+
+    // The Recommend Lambda function URL is answered here, so a search in this
+    // suite never runs the real Lambda or Bedrock.
+    if (hostname.includes(".lambda-url.")) {
+      await route.fulfill({ json: recommendPayload() });
       return;
     }
 
@@ -127,6 +135,27 @@ test.describe("Sonically smoke", () => {
     await page.getByRole("button", { name: "Find songs" }).click();
     await expect(page.locator("#results-status")).toHaveText('For: "late night drive"');
     await expect(page.locator("#results-grid .song-title")).toHaveText(SAMPLE_TITLES);
+  });
+
+  test("mood search reads generated text from the Lambda", async ({ page }) => {
+    // Registered after beforeEach, so this handler wins for the Recommend Lambda.
+    const isRecommend = (url) => url.hostname.includes(".lambda-url.")
+      || (url.hostname.includes("execute-api.") && url.pathname.startsWith("/recommend"));
+    await page.route(isRecommend, (route) => route.fulfill({
+      json: {
+        output: {
+          text: "Here are some picks from the knowledge base:\n"
+            + "1. **\"Text Song One\"** by Text Artist A - steady and calm\n"
+            + "2. Text Song Two - Text Artist B: late-night feel",
+        },
+        citations: [],
+      },
+    }));
+    await page.getByLabel("Your mood").fill("rainy afternoon");
+    await page.getByRole("button", { name: "Find songs" }).click();
+    await expect(page.locator("#results-status")).toHaveText('For: "rainy afternoon"');
+    await expect(page.locator("#results-grid .song-title")).toHaveText(["Text Song One", "Text Song Two"]);
+    await expect(page.locator("#results-grid .song-artist")).toHaveText(["Text Artist A", "Text Artist B"]);
   });
 
   test("Billboard tabs switch charts", async ({ page }) => {

@@ -1,12 +1,16 @@
 // ===== config.js — the only place environment settings live =====
 
 const CONFIG = {
-  API_BASE_URL: "https://pl9ecldw98.execute-api.us-east-1.amazonaws.com", // Live API Gateway invoke URL (no trailing slash)
+  API_BASE_URL: "https://pl9ecldw98.execute-api.us-east-1.amazonaws.com", // Live API Gateway invoke URL (no trailing slash), used by /chat
+  // Optional full URL for the recommend Lambda (e.g. a Lambda function URL). Empty = API_BASE_URL + "/recommend",
+  // the API Gateway route in front of the same Lambda, whose CORS settings live on the API.
+  RECOMMEND_URL: "",
   MOCK: {                  // Per-feature switch: true = fake data from mock.js, false = call the live API
-    recommend: true,       // Features 1+2 (search → songs): mock until POST /recommend is live
+    recommend: false,      // Features 1+2 (search → songs): live POST /recommend (Lambda → Bedrock knowledge base)
     chat: false,           // Feature 4 (chatbot): uses the live POST /chat endpoint
   },
   REQUEST_TIMEOUT_MS: 15000, // Abort requests that hang longer than 15s (Bedrock can be slow, but not that slow)
+  RECOMMEND_TIMEOUT_MS: 29000, // Knowledge base retrieve + generate is slower than chat. Keep this under the Lambda's own timeout
   CHAT_HISTORY_LIMIT: 6,   // Only send the last 6 messages to /chat (keeps Bedrock token cost down)
 
   // Client-side error reporting. Leave SENTRY_DSN empty and js/sentry.js never loads the SDK,
