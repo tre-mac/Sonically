@@ -1,0 +1,50 @@
+# Fails until the pull request has the reviewed label.
+# Separate from pr-review-labels.yml so this pull_request workflow stays
+# read-only. The job name is the status check to require before merging.
+# This file does not check out pull request code.
+
+name: Review label gate
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - labeled
+      - unlabeled
+      - ready_for_review
+    branches:
+      - main
+
+permissions:
+  pull-requests: read
+
+concurrency:
+  group: review-label-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review-label-gate:
+    name: review-label-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the reviewed label
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const pull_number = context.payload.pull_request.number;
+            const {data: pull} = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number,
+            });
+            const names = (pull.labels || []).map((label) => label.name);
+            core.info(`Labels: ${names.join(", ") || "(none)"}`);
+            if (!names.includes("reviewed")) {
+              core.setFailed(
+                "This PR needs the 'reviewed' label before it can be merged",
+              );
+            }
