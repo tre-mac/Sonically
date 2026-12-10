@@ -33,7 +33,7 @@
   color: var(--on-accent);
 }
 .billboard-tab.is-active {
-  background: var(--accent); /* Spotify green for the selected chart */
+  background: var(--accent); /* Teal for the selected chart */
   color: var(--on-accent);
   font-weight: 700;
 }
