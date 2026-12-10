@@ -6,10 +6,10 @@
   --surface-2: #282828;     /* Inputs, chips, borders */
   --text: #ffffff;          /* Main text */
   --muted: #b3b3b3;         /* Secondary text */
-  --accent: #1db954;        /* Spotify green for primary actions */
-  --accent-hover: #1ed760;  /* Brighter green for hover and active */
-  --accent-2: #1db954;      /* Secondary accent (chart, chat). Same Spotify green; was purple */
-  --on-accent: #000000;     /* Text on green fills */
+  --accent: #14b8a6;        /* Teal for primary actions */
+  --accent-hover: #2dd4bf;  /* Brighter teal for hover and active */
+  --accent-2: #14b8a6;      /* Secondary accent (chart, chat). Same teal */
+  --on-accent: #000000;     /* Text on teal fills */
   --danger: #f3727f;        /* Error text, readable on dark surfaces */
   --radius: 14px;           /* Rounded corners everywhere */
   --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; /* Falls back to system font, no download cost */
@@ -40,7 +40,7 @@ main {
   border-bottom: 1px solid var(--surface-2);
 }
 .logo { color: var(--text); font-weight: 800; font-size: 1.4rem; text-decoration: none; }
-.logo span { color: var(--accent); } /* Green dot after the name */
+.logo span { color: var(--accent); } /* Teal dot after the name */
 .nav a { color: var(--muted); text-decoration: none; margin-left: 20px; }
 .nav a:hover { color: var(--text); }
 
