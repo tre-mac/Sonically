@@ -41,7 +41,7 @@ This folder is not deployed by the pipeline to Lambda. Changes here have to be c
 
 ## Checks
 
-`.github/workflows/ci.yml` lints the site and runs a browser smoke test on every pull request and on every push to `main`. `package.json` is dev tooling only. The site is still plain HTML/CSS/JS and still has no build step.
+`.github/workflows/ci.yml` lints the site and runs a browser smoke test on every pull request and on every push to `main`. `package.json` is dev tooling only. The site is still plain HTML/CSS/JS and still has no build step. Pull requests into `main` also run the `review-label-gate` check. See [Pull requests](#pull-requests).
 
 ```bash
 npm ci
@@ -129,7 +129,7 @@ SONICALLY/
 
 - `main` is always deployable. CodePipeline deploys from it, so nobody pushes to it directly.
 - Make one branch per task: `feature/<name>`, `fix/<name>`, or `docs/<name>`.
-- Open a PR into `main`. It needs one approval from a teammate before merging.
+- Open a PR into `main`. It needs one approval from a teammate, and the `reviewed` label, before merging. See [Pull requests](#pull-requests).
 - If you change an API shape, update `docs/api-contract.md`, `js/api.js` and `js/mock.js` in the same PR.
 
 ```bash
@@ -139,6 +139,12 @@ git checkout -b feature/search-chips    # Your task branch
 git add . && git commit -m "Add mood quick-pick chips"
 git push -u origin feature/search-chips  # Then open a PR on GitHub
 ```
+
+## Pull requests
+
+New pull requests get the `needs-review` label automatically. A reviewer adds `reviewed` after reviewing, and that removes `needs-review`. The `review-label-gate` check blocks merge until then.
+
+`.github/workflows/pr-review-labels.yml` updates the labels. `.github/workflows/review-label-gate.yml` is the check. Neither workflow checks out pull request code.
 
 ## Security rules
 
