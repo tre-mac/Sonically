@@ -1,4 +1,6 @@
 <img width="672" height="568" alt="Screenshot 2026-12-10 at 10 18 18 AM" src="https://github.com/user-attachments/assets/fd0bc049-e5a6-482d-928d-5a974dffcf76" />
+
+
 # Sonically Architecture
 
 Sonically is a serverless web app on AWS. The website is static files served through CloudFront, and two AI features run on AWS Lambda behind API Gateway: a **song recommender** that finds songs for a mood, and a **chatbot** that learns each listener's music taste. Code goes from GitHub to production through an automated pipeline.
