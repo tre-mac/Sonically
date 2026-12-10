@@ -20,6 +20,7 @@ CORS must allow the CloudFront domain (and `http://localhost:8000` during develo
 ```
 - `mood`: required, 1–200 characters
 - `profile`: optional. If it's present, it gets added to the Bedrock prompt.
+- `userId`: optional. When the Lambda has `PROFILE_TABLE` set, it looks up the saved profile for this ID in DynamoDB and merges it with `profile` (request values first, saved values fill in the rest).
 
 **Response 200**
 ```json
@@ -37,6 +38,7 @@ CORS must allow the CloudFront domain (and `http://localhost:8000` during develo
 }
 ```
 - `moodTag`: normalized label (happy, chill, focused, hyped, sad, stressed, heartbroken, angry). The backend also writes `{userId, timestamp, moodTag}` to the mood-history table for `/vibe`.
+- `targets`: optional, e.g. `{ "valence": 0.25, "energy": 0.3, "mood": 0.075 }`. The values (0.0–1.0) the Lambda estimated from the mood and taste profile and used to rank songs. `mood` is `valence × energy`. The page does not show them.
 - `reason`, `albumArt`, `spotifyUrl`: optional. Without a Spotify `spotifyUrl` the card links to a Spotify search for the title and artist.
 
 **Other accepted responses**

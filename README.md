@@ -32,7 +32,8 @@ python3 -m http.server 8000
 `lambda/recommend/lambda_function.py` is the code for the Lambda behind the search bar. It searches the Bedrock knowledge base (`Retrieve`), asks a model to pick songs from the results (the Converse API, which works with any Bedrock text model), and returns the `{ moodTag, songs }` shape in `docs/api-contract.md`. It needs no packages beyond the `boto3` the Python runtime provides. Paste it into the Lambda console's code editor, or upload it as a .zip.
 
 - Runtime: Python 3.12 or later. Handler: `lambda_function.lambda_handler`. Timeout: 30 seconds.
-- Environment variables: `KNOWLEDGE_BASE_ID` and `MODEL_ID` (a model ID, inference profile ID, or ARN) are required. `NUM_RESULTS`, `MAX_SONGS`, `MAX_TOKENS`, and `TEMPERATURE` are optional.
+- Environment variables: `KNOWLEDGE_BASE_ID` and `MODEL_ID` (a model ID, inference profile ID, or ARN) are required. `NUM_RESULTS`, `PROMPT_PASSAGES`, `MAX_SONGS`, `MAX_TOKENS`, and `TEMPERATURE` are optional.
+- Before searching, the model turns the mood and taste profile into target `valence` and `energy` values (0.0–1.0), and the Lambda computes the target `mood` as `valence × energy`. Search results are ranked by how close their values are, and the closest go to the model to pick from.
 - The execution role needs `bedrock:Retrieve` on the knowledge base and `bedrock:InvokeModel` on the model (and, for an inference profile, on the profile and the models it routes to).
 - It sits behind the `POST /recommend` route on the API Gateway HTTP API (Lambda integration, payload format 2.0). CORS is set on the API, not in the code.
 
