@@ -7,6 +7,7 @@ Mood-based song recommendations. Describe how you feel, get a soundtrack. Built 
 - [Architecture](Architecture.md)
 - [Project overview](project-overview.md)
 - [About the team](abouttheteam.md)
+- [Demos](demos.md)
 
 ## Features
 
