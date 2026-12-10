@@ -20,3 +20,22 @@ I built Sonically out of my love for music. Spotify has millions of songs and mi
 - **Collaborated with Ayush on Amazon Bedrock and Zainu on DynamoDB**, splitting the backend so the AI and data layers were built in parallel
 
 **Connect:** [GitHub](https://github.com/tre-mac) · [LinkedIn](https://linkedin.com/in/tremell-mcalpine)
+
+
+## Ayush Kamath
+
+**Role:** Cloud and AI Engineer and Developer
+
+I joined Sonically in August of 2026 and have been a part of the cloud and AI team ever since. Working closely with Tremell and Zainu to bring our vision to life. I helped setup the cloud architecture which includes the Bedrock knowledge base and model, API Gateway, Lambda function, and many more features to come.
+
+I'm a Bachelor of Science in Information Technology student at George Mason University, concentrating in Artificial Intelligence (graduating May 2027). I hold the AWS Certified AI Practitioner and am Certified in Management Essentials from Harvard Business School. 
+
+**Why I Joined Sonically**
+
+When Tremell came to me with the proposition to join the team, I knew I had to be a part of it. Sonically was built to help users combat choice paralysis and find new music that fits their mood. Using AI model through AWS we attmept to do just that. We have put a lot of hours into this project and we hope you find the value in it that we do. 
+
+**What I built for Sonically**
+- **Cleaned Data Sets:** I scrapped multiple datasets together and cleaned them. Using the ReccoBeats API to find valence and energy values for those songs and finally calculated an aggregate mood value by multiplying those 2 numbers together. The knowledge base contains around 114,000 songs currently.
+- **Set up Bedrock Knowledge Base:** Using the cleaned datasets I set up an S3 bucket to be used with the AWS Bedrock's Knowledge Base feature. The idea behind this is to implement RAG (Retrieval Augmented Generation) with Bedrock's availble models to recommend the right songs to our users
+- **Lambda Function:** AWS Lambda provides Sonically a serverless way of getting user input through our front-end and sending that over to bedrock. The lambda function also combines the the user's taste profile that they had the option to setup through our chatbot feature. It takes all this information and tries to make accurate recommendations for the user. 
+- **Set up Bedrock Model:** The bedrock model is the heart of our project. I tested multiple models and configured the right one to make concise and accurate recommendations using all the information provided to us. 
