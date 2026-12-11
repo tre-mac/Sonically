@@ -39,3 +39,25 @@ When Tremell came to me with the proposition to join the team, I knew I had to b
 - **Set up Bedrock Knowledge Base:** Using the cleaned datasets I set up an S3 bucket to be used with the AWS Bedrock's Knowledge Base feature. The idea behind this is to implement RAG (Retrieval Augmented Generation) with Bedrock's availble models to recommend the right songs to our users
 - **Lambda Function:** AWS Lambda provides Sonically a serverless way of getting user input through our front-end and sending that over to bedrock. The lambda function also combines the the user's taste profile that they had the option to setup through our chatbot feature. It takes all this information and tries to make accurate recommendations for the user. 
 - **Set up Bedrock Model:** The bedrock model is the heart of our project. I tested multiple models and configured the right one to make concise and accurate recommendations using all the information provided to us. 
+
+**Connect:** [Github](https://github.com/ayush-kamath02) · [LinkedIn](www.linkedin.com/in/ayushkamath02)
+
+
+## Zainu Sesay
+
+**Role:** DevOps & Software Tester
+
+I joined Sonically on September 17, 2026, on the DevOps team, where I work closely with Ayush and Tremell.
+
+I am pursuing a Bachelor of Information Technology with a concentration in cybersecurity at George Mason University in Fairfax, Virginia (anticipated graduation May 2028), and I currently work as an Online Grocery Pickup Associate at Walmart in Dumfries, Virginia.
+
+**Why I Joined Sonically**
+
+I joined Sonically out of a genuine curiosity & love for music. Tremell invited me to collaborate on a project for AI-driven music discovery. We wanted to build an AI that learns what listeners enjoy and suggests tracks tailored to their moods. For listeners, Sonically solves the frustration of finding new music by recommending songs that match their current mood and curating playlists of rising underground artists.
+
+**What I built for Sonically**
+- **Engineered the deployment pipeline** using AWS CodePipeline to deliver and host the website through Amazon S3 and Amazon CloudFront.
+- **Managed and maintained workflows** using GitHub to review, test, and verify code before merging and deploying updates to the live website.
+- **Served as a solutions architect** researching AWS resources best suited for integration into the project.
+
+**Connect:** [GitHub](https://github.com/ZainuSesay) · [LinkedIn](https://www.linkedin.com/in/zainusesay)
