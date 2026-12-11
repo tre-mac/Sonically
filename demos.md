@@ -10,8 +10,9 @@ https://github.com/user-attachments/assets/caaf209e-dbfc-4dd5-bf90-06eae5e33090
 2. **Every answer updates the profile in DynamoDB.**
    After each message, not just at the end, the Chatbot Lambda saves the updated profile to the `Profiles` table, keyed by the listener's anonymous user ID. Only the profile is stored, never the chat messages themselves, which keeps conversations private while still remembering the listener's taste.
 
-<img width="1440" height="130" alt="Screenshot 2026-12-08 at 2 48 33 PM" src="https://github.com/user-attachments/assets/1f6d91a7-b8e6-4c1e-9341-4a3ff4677723" />
-<img width="1440" height="130" alt="Screenshot 2026-12-08 at 2 47 37 PM" src="https://github.com/user-attachments/assets/a36abf94-300f-462d-914a-31b0bc772659" />
+<img width="1288" height="606" alt="Screenshot 2026-12-10 at 11 40 37 AM" src="https://github.com/user-attachments/assets/b0029b66-3b7b-4675-bb9e-41d334d6d5ec" />
+
+<img width="1288" height="606" alt="Screenshot 2026-12-10 at 11 40 54 AM" src="https://github.com/user-attachments/assets/235a3fff-0322-4b7c-b2b8-20827a99a6cd" />
 
 
 4. **The song recommender reads that profile to personalize results.**
