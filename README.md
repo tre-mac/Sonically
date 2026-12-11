@@ -4,8 +4,8 @@ The Mood-based song recommendations. Describe how you feel, get a soundtrack!
 
 ## Documentation
 
-- [Architecture](Architecture.md)
 - [Project overview](project-overview.md)
+- [Architecture](Architecture.md)
 - [About the team](Team.md)
 - [Demos](Functionality.md)
 
