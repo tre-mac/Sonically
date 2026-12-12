@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-09T07:26:46Z",
+  "fetchedAt": "2026-12-12T07:21:14Z",
   "source": "https://www.billboard.com/charts/",
   "note": "Parsed from Billboard's public chart pages. Spotify links are exact track URLs when SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET are set, otherwise a Spotify search for the title and artist.",
   "charts": {
@@ -175,7 +175,7 @@
           "rank": 1,
           "title": "Petal",
           "artist": "Ariana Grande",
-          "image": "https://charts-static.billboard.com/img/2026/08/artist-112556-180x180.jpg",
+          "image": "https://charts-static.billboard.com/img/2011/02/ariana-grande-2uk-180x180.jpg",
           "spotifyUrl": "https://open.spotify.com/search/Petal%20Ariana%20Grande"
         },
         {
