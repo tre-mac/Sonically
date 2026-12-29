@@ -1,0 +1,8 @@
+# Downloaded plugins (re-downloaded by terraform init)
+.terraform/
+# State files and backups: never commit (sensitive values)
+*.tfstate
+*.tfstate.*
+# Crash logs and saved plans
+crash.log
+*.tfplan
