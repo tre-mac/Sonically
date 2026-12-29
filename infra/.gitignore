@@ -6,3 +6,4 @@
 # Crash logs and saved plans
 crash.log
 *.tfplan
+*.bak

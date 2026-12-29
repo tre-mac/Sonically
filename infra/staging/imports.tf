@@ -1,14 +1,9 @@
 import {
-  to = aws_s3_bucket.site
-  id = "sonically-web-design-staging"
+  to = aws_cloudfront_origin_access_control.site
+  id = "E3ESW5PQVB2IJG"
 }
 
 import {
-  to = aws_s3_bucket_policy.site
-  id = "sonically-web-design-staging"
-}
-
-import {
-  to = aws_s3_bucket_public_access_block.site
-  id = "sonically-web-design-staging"
+  to = aws_cloudfront_distribution.site
+  id = "E3KFAJIYCKBH23"
 }
