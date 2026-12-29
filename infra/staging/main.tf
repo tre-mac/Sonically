@@ -114,3 +114,86 @@ resource "aws_cloudfront_distribution" "site" {
     ssl_support_method             = "sni-only"
   }
 }
+# __generated__ by Terraform
+# Please review these resources and move them into your main configuration files.
+
+# __generated__ by Terraform
+resource "aws_apigatewayv2_api" "api" {
+  api_key_selection_expression = "$request.header.x-api-key"
+  disable_execute_api_endpoint = false
+  ip_address_type              = "ipv4"
+  name                         = "sonically-api-staging"
+  protocol_type                = "HTTP"
+  route_selection_expression   = "$request.method $request.path"
+  cors_configuration {
+    allow_credentials = false
+    allow_headers     = ["content-type"]
+    allow_methods     = ["OPTIONS", "POST"]
+    allow_origins     = ["http://d3l86cxe2g4etf.cloudfront.net", "http://localhost:8000", "https://sonically.dev"]
+    expose_headers    = []
+    max_age           = 30
+  }
+}
+
+# __generated__ by Terraform
+resource "aws_apigatewayv2_route" "recommend" {
+  api_id               = "cenzgft1i3"
+  api_key_required     = false
+  authorization_scopes = []
+  authorization_type   = "NONE"
+  request_models       = {}
+  route_key            = "POST /recommend"
+  target               = "integrations/w6tyras"
+}
+
+# __generated__ by Terraform
+resource "aws_apigatewayv2_integration" "recommend" {
+  api_id                 = "cenzgft1i3"
+  connection_type        = "INTERNET"
+  integration_method     = "POST"
+  integration_type       = "AWS_PROXY"
+  integration_uri        = "arn:aws:lambda:us-east-1:${var.account_id}:function:lambdapromptai-staging"
+  payload_format_version = "2.0"
+  request_parameters     = {}
+  request_templates      = {}
+  timeout_milliseconds   = 30000
+}
+
+# __generated__ by Terraform
+resource "aws_apigatewayv2_integration" "chat" {
+  api_id                 = "cenzgft1i3"
+  connection_type        = "INTERNET"
+  integration_method     = "POST"
+  integration_type       = "AWS_PROXY"
+  integration_uri        = "arn:aws:lambda:us-east-1:${var.account_id}:function:lambdachatbotai-staging"
+  payload_format_version = "2.0"
+  request_parameters     = {}
+  request_templates      = {}
+  timeout_milliseconds   = 30000
+}
+
+# __generated__ by Terraform
+resource "aws_apigatewayv2_route" "chat" {
+  api_id               = "cenzgft1i3"
+  api_key_required     = false
+  authorization_scopes = []
+  authorization_type   = "NONE"
+  request_models       = {}
+  route_key            = "POST /chat"
+  target               = "integrations/4brg2v8"
+}
+
+# __generated__ by Terraform
+resource "aws_apigatewayv2_stage" "default" {
+  api_id          = "cenzgft1i3"
+  auto_deploy     = true
+  deployment_id   = "al55xp"
+  name            = "$default"
+  stage_variables = {}
+  default_route_settings {
+    data_trace_enabled       = false
+    detailed_metrics_enabled = false
+    throttling_burst_limit   = 0
+    throttling_rate_limit    = 0
+  }
+}
