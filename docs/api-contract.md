@@ -4,7 +4,9 @@ This is the agreement between the frontend repo and the AWS backend team. If a s
 
 Base URL: the API Gateway invoke URL (`API_BASE_URL` in `js/config.js`). `POST /recommend` is a route on that API with a Lambda proxy integration (payload format 2.0) to the Recommend Lambda. If `RECOMMEND_URL` is set, the search bar calls that full URL instead (for example a Lambda function URL, whose own CORS settings must then allow `POST`, the `content-type` header, and the origins listed below).
 All requests and responses are JSON. Errors return `{ "error": "message" }` with a 4xx/5xx status.
-CORS must allow the CloudFront domain (and `http://localhost:8000` during development).
+`js/config.js` picks the API by hostname: `sonically.dev` uses the staging API, and every other address uses the live one.
+The official live site is `https://www.sonically.net`; `https://sonically.net` redirects to it.
+CORS on the live API must allow `https://www.sonically.net`, `https://sonically.net`, the CloudFront domain, and `http://localhost:8000` during development. CORS on the staging API must allow `https://sonically.dev`.
 
 ---
 
