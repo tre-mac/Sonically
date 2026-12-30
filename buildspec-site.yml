@@ -1,0 +1,13 @@
+version: 0.2                     # Buildspec format version CodeBuild expects
+
+phases:
+  build:
+    commands:
+      - echo "Packaging website files only (index.html, css, js, data)"   # Log line; no AWS commands needed
+
+artifacts:                       # What this build hands back to the pipeline as its output artifact
+  files:                         # Only these paths go into the package; everything else in the repo is left out
+    - index.html                 # The page itself
+    - 'css/**/*'                 # Every file in css/ and its subfolders (** = any depth, * = any name)
+    - 'js/**/*'                  # Every JavaScript file
+    - 'data/**/*'                # Billboard / underground snapshot JSON the site loads as a fallback
