@@ -71,7 +71,7 @@ resource "aws_cloudfront_distribution" "site" {
     Name = "MBSR-staging"
   }
   wait_for_deployment = true
-  web_acl_id          = "arn:aws:wafv2:us-east-1:555476105623:global/webacl/CreatedByCloudFront-787cb8f3/a38d423a-4de7-4b1e-a50c-e84a59988ec1"
+  web_acl_id          = "arn:aws:wafv2:us-east-1:${var.account_id}:global/webacl/CreatedByCloudFront-787cb8f3/a38d423a-4de7-4b1e-a50c-e84a59988ec1"
   default_cache_behavior {
     allowed_methods        = ["GET", "HEAD"]
     cache_policy_id        = "658327ea-f89d-4fab-a63d-7e88639e58f6"
@@ -87,7 +87,7 @@ resource "aws_cloudfront_distribution" "site" {
     viewer_protocol_policy = "redirect-to-https"
     function_association {
       event_type   = "viewer-request"
-      function_arn = "arn:aws:cloudfront::555476105623:function/staging-password"
+      function_arn = "arn:aws:cloudfront::${var.account_id}:function/staging-password"
     }
     grpc_config {
       enabled = false
@@ -108,7 +108,7 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
   viewer_certificate {
-    acm_certificate_arn            = "arn:aws:acm:us-east-1:555476105623:certificate/a09bd465-5487-4c97-8800-f299fd419544"
+    acm_certificate_arn            = "arn:aws:acm:us-east-1:${var.account_id}:certificate/a09bd465-5487-4c97-8800-f299fd419544"
     cloudfront_default_certificate = false
     minimum_protocol_version       = "TLSv1.2_2025"
     ssl_support_method             = "sni-only"
@@ -223,11 +223,10 @@ resource "aws_lambda_function" "recommend" {
   filename = "placeholder.zip"
 
   lifecycle {
-    ignore_changes = [filename, source_code_hash]
+    ignore_changes = [filename, source_code_hash, code_sha256]
   }
 
   architectures                  = ["x86_64"]
-  code_sha256                    = "TSI6sUMwclBCDJcNV7OQr14nSSw6zg5pDhHUTZcI79A="
   function_name                  = "lambdapromptai-staging"
   handler                        = "lambda_function.lambda_handler"
   layers                         = ["arn:aws:lambda:us-east-1:${var.account_id}:layer:boto3-layer:1"]
@@ -262,11 +261,10 @@ resource "aws_lambda_function" "chatbot" {
   filename = "placeholder.zip"
 
   lifecycle {
-    ignore_changes = [filename, source_code_hash]
+    ignore_changes = [filename, source_code_hash, code_sha256]
   }
 
   architectures                  = ["x86_64"]
-  code_sha256                    = "Q7EJszRpOZFKFrysWk/3HlMVDiLC9I6uivtkeCsHakA="
   function_name                  = "lambdachatbotai-staging"
   handler                        = "lambda_function.lambda_handler"
   layers                         = []
