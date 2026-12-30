@@ -1,51 +1,51 @@
-resource "aws_dynamodb_table" "profiles" {   
-  name                        = "Profiles-staging"   
-  billing_mode                = "PAY_PER_REQUEST"    
-  hash_key                    = "userId"             
-  table_class                 = "STANDARD"           
-  deletion_protection_enabled = false                
+resource "aws_dynamodb_table" "profiles" {
+  name                        = "Profiles-staging"
+  billing_mode                = "PAY_PER_REQUEST"
+  hash_key                    = "userId"
+  table_class                 = "STANDARD"
+  deletion_protection_enabled = false
 
-  attribute {                                       
-    name = "userId"                                  
-    type = "S"                                       
+  attribute {
+    name = "userId"
+    type = "S"
   }
 
-  point_in_time_recovery {                           
-    enabled = false                                  
+  point_in_time_recovery {
+    enabled = false
   }
-}# ===== Website: S3 =====
+} # ===== Website: S3 =====
 
-resource "aws_s3_bucket" "site" {          
-  bucket = "sonically-web-design-staging"  
+resource "aws_s3_bucket" "site" {
+  bucket = "sonically-web-design-staging"
 }
 
 resource "aws_s3_bucket_public_access_block" "site" {
-  bucket                  = aws_s3_bucket.site.id   
-  block_public_acls       = true                    
-  ignore_public_acls      = true                    
-  block_public_policy     = true                    
-  restrict_public_buckets = true                    
+  bucket                  = aws_s3_bucket.site.id
+  block_public_acls       = true
+  ignore_public_acls      = true
+  block_public_policy     = true
+  restrict_public_buckets = true
 }
 
 resource "aws_s3_bucket_policy" "site" {
-  bucket = aws_s3_bucket.site.id                    
-  policy = jsonencode({                            
-    Version = "2008-10-17"                         
-    Id      = "PolicyForCloudFrontPrivateContent"   
-    Statement = [{                                  
-      Sid       = "AllowCloudFrontServicePrincipal" 
-      Effect    = "Allow"                           
-      Principal = { Service = "cloudfront.amazonaws.com" }   
-      Action    = "s3:GetObject"                    
-      Resource  = "${aws_s3_bucket.site.arn}/*"     
-      Condition = {                                 
+  bucket = aws_s3_bucket.site.id
+  policy = jsonencode({
+    Version = "2008-10-17"
+    Id      = "PolicyForCloudFrontPrivateContent"
+    Statement = [{
+      Sid       = "AllowCloudFrontServicePrincipal"
+      Effect    = "Allow"
+      Principal = { Service = "cloudfront.amazonaws.com" }
+      Action    = "s3:GetObject"
+      Resource  = "${aws_s3_bucket.site.arn}/*"
+      Condition = {
         ArnLike = {
-          "AWS:SourceArn" = "arn:aws:cloudfront::${var.account_id}:distribution/E3KFAJIYCKBH23"  
+          "AWS:SourceArn" = aws_cloudfront_distribution.site.arn
         }
       }
     }]
   })
-}# __generated__ by Terraform
+} # __generated__ by Terraform
 # Please review these resources and move them into your main configuration files.
 
 # __generated__ by Terraform
@@ -97,7 +97,7 @@ resource "aws_cloudfront_distribution" "site" {
     connection_attempts         = 3
     connection_timeout          = 10
     domain_name                 = "sonically-web-design-staging.s3.us-east-1.amazonaws.com"
-    origin_access_control_id    = "E3ESW5PQVB2IJG"
+    origin_access_control_id    = aws_cloudfront_origin_access_control.site.id
     origin_id                   = "sonically-web-design-staging.s3.us-east-1.amazonaws.com-my1nb5cxz4r"
     response_completion_timeout = 0
   }
@@ -137,22 +137,22 @@ resource "aws_apigatewayv2_api" "api" {
 
 # __generated__ by Terraform
 resource "aws_apigatewayv2_route" "recommend" {
-  api_id               = "cenzgft1i3"
+  api_id               = aws_apigatewayv2_api.api.id
   api_key_required     = false
   authorization_scopes = []
   authorization_type   = "NONE"
   request_models       = {}
   route_key            = "POST /recommend"
-  target               = "integrations/w6tyras"
+  target               = "integrations/${aws_apigatewayv2_integration.recommend.id}"
 }
 
 # __generated__ by Terraform
 resource "aws_apigatewayv2_integration" "recommend" {
-  api_id                 = "cenzgft1i3"
+  api_id                 = aws_apigatewayv2_api.api.id
   connection_type        = "INTERNET"
   integration_method     = "POST"
   integration_type       = "AWS_PROXY"
-  integration_uri        = "arn:aws:lambda:us-east-1:${var.account_id}:function:lambdapromptai-staging"
+  integration_uri        = aws_lambda_function.recommend.arn
   payload_format_version = "2.0"
   request_parameters     = {}
   request_templates      = {}
@@ -161,11 +161,11 @@ resource "aws_apigatewayv2_integration" "recommend" {
 
 # __generated__ by Terraform
 resource "aws_apigatewayv2_integration" "chat" {
-  api_id                 = "cenzgft1i3"
+  api_id                 = aws_apigatewayv2_api.api.id
   connection_type        = "INTERNET"
   integration_method     = "POST"
   integration_type       = "AWS_PROXY"
-  integration_uri        = "arn:aws:lambda:us-east-1:${var.account_id}:function:lambdachatbotai-staging"
+  integration_uri        = aws_lambda_function.chatbot.arn
   payload_format_version = "2.0"
   request_parameters     = {}
   request_templates      = {}
@@ -174,18 +174,18 @@ resource "aws_apigatewayv2_integration" "chat" {
 
 # __generated__ by Terraform
 resource "aws_apigatewayv2_route" "chat" {
-  api_id               = "cenzgft1i3"
+  api_id               = aws_apigatewayv2_api.api.id
   api_key_required     = false
   authorization_scopes = []
   authorization_type   = "NONE"
   request_models       = {}
   route_key            = "POST /chat"
-  target               = "integrations/4brg2v8"
+  target               = "integrations/${aws_apigatewayv2_integration.chat.id}"
 }
 
 # __generated__ by Terraform
 resource "aws_apigatewayv2_stage" "default" {
-  api_id          = "cenzgft1i3"
+  api_id          = aws_apigatewayv2_api.api.id
   auto_deploy     = true
   deployment_id   = "al55xp"
   name            = "$default"
@@ -205,7 +205,7 @@ resource "aws_lambda_permission" "recommend_from_api" {
   action        = "lambda:InvokeFunction"
   function_name = "lambdapromptai-staging"
   principal     = "apigateway.amazonaws.com"
-  source_arn    = "arn:aws:execute-api:us-east-1:${var.account_id}:cenzgft1i3/*/*/recommend"
+  source_arn    = "${aws_apigatewayv2_api.api.execution_arn}/*/*/recommend"
   statement_id  = "f455a464-1abc-5538-946c-839f24a641fa"
 }
 
@@ -214,7 +214,7 @@ resource "aws_lambda_permission" "chat_from_api" {
   action        = "lambda:InvokeFunction"
   function_name = "lambdachatbotai-staging"
   principal     = "apigateway.amazonaws.com"
-  source_arn    = "arn:aws:execute-api:us-east-1:${var.account_id}:cenzgft1i3/*/*/chat"
+  source_arn    = "${aws_apigatewayv2_api.api.execution_arn}/*/*/chat"
   statement_id  = "0125d152-e697-5349-b5d3-36b7dc37620c"
 }
 
@@ -234,7 +234,7 @@ resource "aws_lambda_function" "recommend" {
   memory_size                    = 128
   package_type                   = "Zip"
   reserved_concurrent_executions = -1
-  role                           = "arn:aws:iam::${var.account_id}:role/service-role/lambdapromptai-staging-role-bgovg5d8"
+  role                           = aws_iam_role.recommend.arn
   runtime                        = "python3.15"
   skip_destroy                   = false
   timeout                        = 30
@@ -242,7 +242,7 @@ resource "aws_lambda_function" "recommend" {
     variables = {
       KNOWLEDGE_BASE_ID = "FR9M6XTG5M"
       MODEL_ID          = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
-      PROFILE_TABLE     = "Profiles-staging"
+      PROFILES_TABLE    = "Profiles-staging"
     }
   }
   ephemeral_storage {
@@ -273,7 +273,7 @@ resource "aws_lambda_function" "chatbot" {
   memory_size                    = 128
   package_type                   = "Zip"
   reserved_concurrent_executions = -1
-  role                           = "arn:aws:iam::${var.account_id}:role/service-role/lambdachatbotai-staging-role-d4qtqcso"
+  role                           = aws_iam_role.chatbot.arn
   runtime                        = "python3.15"
   skip_destroy                   = false
   timeout                        = 3
@@ -294,4 +294,143 @@ resource "aws_lambda_function" "chatbot" {
   tracing_config {
     mode = "PassThrough"
   }
+}
+# __generated__ by Terraform
+# Please review these resources and move them into your main configuration files.
+
+# __generated__ by Terraform
+resource "aws_iam_role_policy_attachment" "recommend_logs" {
+  policy_arn = aws_iam_policy.recommend_logs.arn
+  role       = aws_iam_role.recommend.name
+}
+
+# __generated__ by Terraform
+resource "aws_iam_role_policy" "chatbot_bedrock_table" {
+  name = "BedrockTableAccess"
+  policy = jsonencode({
+    Statement = [{
+      Action   = ["dynamodb:GetItem", "dynamodb:PutItem"]
+      Effect   = "Allow"
+      Resource = "arn:aws:dynamodb:us-east-1:${var.account_id}:table/Profiles-staging"
+      }, {
+      Action   = "bedrock:InvokeModel"
+      Effect   = "Allow"
+      Resource = ["arn:aws:bedrock:us-east-1:${var.account_id}:inference-profile/us.anthropic.claude-haiku-4-5-20251001-v1:0", "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"]
+    }]
+    Version = "2012-10-17"
+  })
+  role = aws_iam_role.chatbot.name
+}
+
+# __generated__ by Terraform
+resource "aws_iam_role_policy_attachment" "chatbot_logs" {
+  policy_arn = aws_iam_policy.chatbot_logs.arn
+  role       = aws_iam_role.chatbot.name
+}
+
+# __generated__ by Terraform
+resource "aws_iam_role_policy" "recommend_get_profiles" {
+  name = "GetProfiles"
+  policy = jsonencode({
+    Statement = [{
+      Action   = "dynamodb:GetItem"
+      Effect   = "Allow"
+      Resource = "arn:aws:dynamodb:us-east-1:${var.account_id}:table/Profiles-staging"
+      Sid      = "VisualEditor0"
+    }]
+    Version = "2012-10-17"
+  })
+  role = aws_iam_role.recommend.name
+}
+
+# __generated__ by Terraform
+resource "aws_iam_role_policy" "recommend_bedrock" {
+  name = "BedrockAccess"
+  policy = jsonencode({
+    Statement = [{
+      Action   = "bedrock:Retrieve"
+      Effect   = "Allow"
+      Resource = "arn:aws:bedrock:us-east-1:${var.account_id}:knowledge-base/FR9M6XTG5M"
+      Sid      = "SearchKnowledgeBase"
+      }, {
+      Action   = "bedrock:InvokeModel"
+      Effect   = "Allow"
+      Resource = ["arn:aws:bedrock:us-east-1:${var.account_id}:inference-profile/us.anthropic.claude-haiku-4-5-20251001-v1:0", "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"]
+      Sid      = "CallHaiku45"
+    }]
+    Version = "2012-10-17"
+  })
+  role = aws_iam_role.recommend.name
+}
+
+# __generated__ by Terraform
+resource "aws_iam_policy" "chatbot_logs" {
+  name = "AWSLambdaBasicExecutionRole-cd22ebee-ca85-4c74-9bf0-621a73bc6519"
+  path = "/service-role/"
+  policy = jsonencode({
+    Statement = [{
+      Action   = "logs:CreateLogGroup"
+      Effect   = "Allow"
+      Resource = "arn:aws:logs:us-east-1:${var.account_id}:*"
+      }, {
+      Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+      Effect   = "Allow"
+      Resource = ["arn:aws:logs:us-east-1:${var.account_id}:log-group:/aws/lambda/lambdachatbotai-staging:*"]
+    }]
+    Version = "2012-10-17"
+  })
+}
+
+# __generated__ by Terraform
+resource "aws_iam_policy" "recommend_logs" {
+  name = "AWSLambdaBasicExecutionRole-2b2618bf-3f61-40b2-9b66-2a66bc0300fd"
+  path = "/service-role/"
+  policy = jsonencode({
+    Statement = [{
+      Action   = "logs:CreateLogGroup"
+      Effect   = "Allow"
+      Resource = "arn:aws:logs:us-east-1:${var.account_id}:*"
+      }, {
+      Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+      Effect   = "Allow"
+      Resource = ["arn:aws:logs:us-east-1:${var.account_id}:log-group:/aws/lambda/lambdapromptai-staging:*"]
+    }]
+    Version = "2012-10-17"
+  })
+}
+
+# __generated__ by Terraform
+resource "aws_iam_role" "recommend" {
+  assume_role_policy = jsonencode({
+    Statement = [{
+      Action = "sts:AssumeRole"
+      Effect = "Allow"
+      Principal = {
+        Service = "lambda.amazonaws.com"
+      }
+    }]
+    Version = "2012-10-17"
+  })
+  force_detach_policies = false
+  max_session_duration  = 3600
+  name                  = "lambdapromptai-staging-role-bgovg5d8"
+  path                  = "/service-role/"
+}
+
+# __generated__ by Terraform
+resource "aws_iam_role" "chatbot" {
+  assume_role_policy = jsonencode({
+    Statement = [{
+      Action = "sts:AssumeRole"
+      Effect = "Allow"
+      Principal = {
+        Service = "lambda.amazonaws.com"
+      }
+    }]
+    Version = "2012-10-17"
+  })
+  force_detach_policies = false
+  max_session_duration  = 3600
+  name                  = "lambdachatbotai-staging-role-d4qtqcso"
+  path                  = "/service-role/"
 }
