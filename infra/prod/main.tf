@@ -1,7 +1,4 @@
-# __generated__ by Terraform
-# Please review these resources and move them into your main configuration files.
 
-# __generated__ by Terraform
 resource "aws_s3_bucket_public_access_block" "site" {
   block_public_acls       = true
   block_public_policy     = true
@@ -10,7 +7,6 @@ resource "aws_s3_bucket_public_access_block" "site" {
   restrict_public_buckets = true
 }
 
-# __generated__ by Terraform
 resource "aws_s3_bucket_policy" "site" {
   bucket = "sonically-web-design"
   policy = jsonencode({
@@ -33,7 +29,6 @@ resource "aws_s3_bucket_policy" "site" {
   })
 }
 
-# __generated__ by Terraform
 resource "aws_dynamodb_table" "profiles" {
   billing_mode                = "PAY_PER_REQUEST"
   deletion_protection_enabled = false
@@ -55,7 +50,6 @@ resource "aws_dynamodb_table" "profiles" {
   }
 }
 
-# __generated__ by Terraform
 resource "aws_cloudfront_origin_access_control" "site" {
   description                       = "Created by CloudFront"
   name                              = "oac-sonically-web-design.s3.us-east-1.amazonaws.com-mw5ptp46lph"
@@ -64,7 +58,6 @@ resource "aws_cloudfront_origin_access_control" "site" {
   signing_protocol                  = "sigv4"
 }
 
-# __generated__ by Terraform
 resource "aws_cloudfront_distribution" "site" {
   aliases             = ["sonically.net", "www.sonically.net"]
   default_root_object = "index.html"
@@ -118,17 +111,13 @@ resource "aws_cloudfront_distribution" "site" {
   }
 }
 
-# __generated__ by Terraform
 resource "aws_s3_bucket" "site" {
   bucket              = "sonically-web-design"
   bucket_namespace    = "global"
   force_destroy       = false
   object_lock_enabled = false
 }
-# __generated__ by Terraform
-# Please review these resources and move them into your main configuration files.
 
-# __generated__ by Terraform
 resource "aws_apigatewayv2_api" "api" {
   api_key_selection_expression = "$request.header.x-api-key"
   disable_execute_api_endpoint = false
@@ -146,7 +135,6 @@ resource "aws_apigatewayv2_api" "api" {
   }
 }
 
-# __generated__ by Terraform
 resource "aws_apigatewayv2_route" "recommend" {
   api_id               = aws_apigatewayv2_api.api.id
   api_key_required     = false
@@ -157,7 +145,6 @@ resource "aws_apigatewayv2_route" "recommend" {
   target               = "integrations/${aws_apigatewayv2_integration.recommend.id}"
 }
 
-# __generated__ by Terraform
 resource "aws_apigatewayv2_integration" "recommend" {
   api_id                 = aws_apigatewayv2_api.api.id
   connection_type        = "INTERNET"
@@ -170,7 +157,6 @@ resource "aws_apigatewayv2_integration" "recommend" {
   timeout_milliseconds   = 30000
 }
 
-# __generated__ by Terraform
 resource "aws_apigatewayv2_route" "chat" {
   api_id               = aws_apigatewayv2_api.api.id
   api_key_required     = false
@@ -181,7 +167,6 @@ resource "aws_apigatewayv2_route" "chat" {
   target               = "integrations/${aws_apigatewayv2_integration.chat.id}"
 }
 
-# __generated__ by Terraform
 resource "aws_apigatewayv2_integration" "chat" {
   api_id                 = aws_apigatewayv2_api.api.id
   connection_type        = "INTERNET"
@@ -194,7 +179,6 @@ resource "aws_apigatewayv2_integration" "chat" {
   timeout_milliseconds   = 30000
 }
 
-# __generated__ by Terraform
 resource "aws_apigatewayv2_stage" "default" {
   api_id          = aws_apigatewayv2_api.api.id
   auto_deploy     = true
@@ -208,10 +192,7 @@ resource "aws_apigatewayv2_stage" "default" {
     throttling_rate_limit    = 5
   }
 }
-# __generated__ by Terraform
-# Please review these resources and move them into your main configuration files.
 
-# __generated__ by Terraform
 resource "aws_lambda_permission" "recommend_from_api" {
   action        = "lambda:InvokeFunction"
   function_name = "lambdapromptai"
@@ -220,7 +201,6 @@ resource "aws_lambda_permission" "recommend_from_api" {
   statement_id  = "294c2ccf-7cb8-505b-8ff2-0de1c92fad23"
 }
 
-# __generated__ by Terraform
 resource "aws_lambda_permission" "chat_from_api" {
   action        = "lambda:InvokeFunction"
   function_name = "lambdachatbotai"
@@ -229,7 +209,6 @@ resource "aws_lambda_permission" "chat_from_api" {
   statement_id  = "e3ebcc58-754c-5862-9d91-d06648b30771"
 }
 
-# __generated__ by Terraform
 resource "aws_lambda_function" "chatbot" {
   filename = "placeholder.zip"
 
@@ -267,7 +246,6 @@ resource "aws_lambda_function" "chatbot" {
   }
 }
 
-# __generated__ by Terraform
 resource "aws_lambda_function" "recommend" {
   filename = "placeholder.zip"
 
@@ -304,23 +282,19 @@ resource "aws_lambda_function" "recommend" {
     mode = "PassThrough"
   }
 }
-# __generated__ by Terraform
-# Please review these resources and move them into your main configuration files.
 
-# __generated__ by Terraform
 resource "aws_iam_role_policy_attachment" "chatbot_logs" {
   policy_arn = aws_iam_policy.chatbot_logs.arn
   role       = aws_iam_role.chatbot.name
 }
 
-# __generated__ by Terraform
 resource "aws_iam_role_policy" "recommend_get_profiles" {
   name = "GetUserProfile"
   policy = jsonencode({
     Statement = [{
       Action   = "dynamodb:GetItem"
       Effect   = "Allow"
-      Resource = "arn:aws:dynamodb:us-east-1:555476105623:table/Profiles"
+      Resource = "arn:aws:dynamodb:us-east-1:${var.account_id}:table/Profiles"
       Sid      = "VisualEditor0"
     }]
     Version = "2012-10-17"
@@ -328,13 +302,11 @@ resource "aws_iam_role_policy" "recommend_get_profiles" {
   role = aws_iam_role.recommend.name
 }
 
-# __generated__ by Terraform
 resource "aws_iam_role_policy_attachment" "recommend_logs" {
   policy_arn = aws_iam_policy.recommend_logs.arn
   role       = aws_iam_role.recommend.name
 }
 
-# __generated__ by Terraform
 resource "aws_iam_policy" "chatbot_logs" {
   name = "AWSLambdaBasicExecutionRole-6595eee0-52c1-46dc-bc70-d1cddf49d138"
   path = "/service-role/"
@@ -342,17 +314,16 @@ resource "aws_iam_policy" "chatbot_logs" {
     Statement = [{
       Action   = "logs:CreateLogGroup"
       Effect   = "Allow"
-      Resource = "arn:aws:logs:us-east-1:555476105623:*"
+      Resource = "arn:aws:logs:us-east-1:${var.account_id}:*"
       }, {
       Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
       Effect   = "Allow"
-      Resource = ["arn:aws:logs:us-east-1:555476105623:log-group:/aws/lambda/lambdachatbotai:*"]
+      Resource = ["arn:aws:logs:us-east-1:${var.account_id}:log-group:/aws/lambda/lambdachatbotai:*"]
     }]
     Version = "2012-10-17"
   })
 }
 
-# __generated__ by Terraform
 resource "aws_iam_role_policy" "recommend_bedrock" {
   name = "BedrockPerm"
   policy = jsonencode({
@@ -366,7 +337,6 @@ resource "aws_iam_role_policy" "recommend_bedrock" {
   role = aws_iam_role.recommend.name
 }
 
-# __generated__ by Terraform
 resource "aws_iam_policy" "recommend_logs" {
   name = "AWSLambdaBasicExecutionRole-1df0cee4-307d-40ec-94a9-2a990aab64e3"
   path = "/service-role/"
@@ -374,29 +344,28 @@ resource "aws_iam_policy" "recommend_logs" {
     Statement = [{
       Action   = "logs:CreateLogGroup"
       Effect   = "Allow"
-      Resource = "arn:aws:logs:us-east-1:555476105623:*"
+      Resource = "arn:aws:logs:us-east-1:${var.account_id}:*"
       }, {
       Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
       Effect   = "Allow"
-      Resource = ["arn:aws:logs:us-east-1:555476105623:log-group:/aws/lambda/lambdapromptai:*"]
+      Resource = ["arn:aws:logs:us-east-1:${var.account_id}:log-group:/aws/lambda/lambdapromptai:*"]
     }]
     Version = "2012-10-17"
   })
 }
 
-# __generated__ by Terraform
 resource "aws_iam_role_policy" "recommend_kb_read" {
   name = "KBaseRead"
   policy = jsonencode({
     Statement = [{
       Action   = "bedrock:Retrieve"
       Effect   = "Allow"
-      Resource = "arn:aws:bedrock:us-east-1:555476105623:knowledge-base/FR9M6XTG5M"
+      Resource = "arn:aws:bedrock:us-east-1:${var.account_id}:knowledge-base/FR9M6XTG5M"
       Sid      = "SearchKnowledgeBase"
       }, {
       Action   = "bedrock:InvokeModel"
       Effect   = "Allow"
-      Resource = ["arn:aws:bedrock:us-east-1:555476105623:inference-profile/us.anthropic.claude-haiku-4-5-20251001-v1:0", "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"]
+      Resource = ["arn:aws:bedrock:us-east-1:${var.account_id}:inference-profile/us.anthropic.claude-haiku-4-5-20251001-v1:0", "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"]
       Sid      = "CallHaiku45"
     }]
     Version = "2012-10-17"
@@ -404,25 +373,23 @@ resource "aws_iam_role_policy" "recommend_kb_read" {
   role = aws_iam_role.recommend.name
 }
 
-# __generated__ by Terraform
 resource "aws_iam_role_policy" "chatbot_access" {
   name = "chatbot-access"
   policy = jsonencode({
     Statement = [{
       Action   = ["dynamodb:GetItem", "dynamodb:PutItem"]
       Effect   = "Allow"
-      Resource = "arn:aws:dynamodb:us-east-1:555476105623:table/Profiles"
+      Resource = "arn:aws:dynamodb:us-east-1:${var.account_id}:table/Profiles"
       }, {
       Action   = "bedrock:InvokeModel"
       Effect   = "Allow"
-      Resource = ["arn:aws:bedrock:us-east-1:555476105623:inference-profile/us.anthropic.claude-haiku-4-5-20251001-v1:0", "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"]
+      Resource = ["arn:aws:bedrock:us-east-1:${var.account_id}:inference-profile/us.anthropic.claude-haiku-4-5-20251001-v1:0", "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"]
     }]
     Version = "2012-10-17"
   })
   role = aws_iam_role.chatbot.name
 }
 
-# __generated__ by Terraform
 resource "aws_iam_role" "recommend" {
   assume_role_policy = jsonencode({
     Statement = [{
@@ -438,49 +405,8 @@ resource "aws_iam_role" "recommend" {
   max_session_duration  = 3600
   name                  = "lambdapromptai-role-c6ka64ku"
   path                  = "/service-role/"
-  inline_policy {
-    name = "BedrockPerm"
-    policy = jsonencode({
-      Statement = [{
-        Action   = "bedrock-mantle:CreateInference"
-        Effect   = "Allow"
-        Resource = "*"
-      }]
-      Version = "2012-10-17"
-    })
-  }
-  inline_policy {
-    name = "GetUserProfile"
-    policy = jsonencode({
-      Statement = [{
-        Action   = "dynamodb:GetItem"
-        Effect   = "Allow"
-        Resource = "arn:aws:dynamodb:us-east-1:555476105623:table/Profiles"
-        Sid      = "VisualEditor0"
-      }]
-      Version = "2012-10-17"
-    })
-  }
-  inline_policy {
-    name = "KBaseRead"
-    policy = jsonencode({
-      Statement = [{
-        Action   = "bedrock:Retrieve"
-        Effect   = "Allow"
-        Resource = "arn:aws:bedrock:us-east-1:555476105623:knowledge-base/FR9M6XTG5M"
-        Sid      = "SearchKnowledgeBase"
-        }, {
-        Action   = "bedrock:InvokeModel"
-        Effect   = "Allow"
-        Resource = ["arn:aws:bedrock:us-east-1:555476105623:inference-profile/us.anthropic.claude-haiku-4-5-20251001-v1:0", "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"]
-        Sid      = "CallHaiku45"
-      }]
-      Version = "2012-10-17"
-    })
-  }
 }
 
-# __generated__ by Terraform
 resource "aws_iam_role" "chatbot" {
   assume_role_policy = jsonencode({
     Statement = [{
@@ -496,19 +422,4 @@ resource "aws_iam_role" "chatbot" {
   max_session_duration  = 3600
   name                  = "lambdachatbotai-role-mk5g00hl"
   path                  = "/service-role/"
-  inline_policy {
-    name = "chatbot-access"
-    policy = jsonencode({
-      Statement = [{
-        Action   = ["dynamodb:GetItem", "dynamodb:PutItem"]
-        Effect   = "Allow"
-        Resource = "arn:aws:dynamodb:us-east-1:555476105623:table/Profiles"
-        }, {
-        Action   = "bedrock:InvokeModel"
-        Effect   = "Allow"
-        Resource = ["arn:aws:bedrock:us-east-1:555476105623:inference-profile/us.anthropic.claude-haiku-4-5-20251001-v1:0", "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"]
-      }]
-      Version = "2012-10-17"
-    })
-  }
 }
