@@ -40,7 +40,7 @@ Environment variables:
   NUMBERS_WEIGHT     optional  Share of the final score from the numbers, 0-1 (default 0.6; the model gets the rest)
   MAX_TOKENS         optional  Output token limit for the model (default 2500; the model returns up to 15 scored songs)
   TEMPERATURE        optional  0-1 (default 0.7, for some creativity in the model's scores)
-  PROFILES_TABLE     optional  DynamoDB table of saved taste profiles. Unset = use only the request's profile
+  PROFILE_TABLE      optional  DynamoDB table of saved taste profiles. Unset = use only the request's profile
   PROFILE_KEY        optional  Partition key name of that table (default "userId")
 
 Taste profile: the profile sent in the request (from the browser) is merged with the
@@ -130,7 +130,7 @@ DEFAULT_FIT = 0.5               # Fit score for a candidate the model returns wi
 # more strongly (3 makes a 0.8 song about 3.5 times as likely to be picked as a 0.5 song).
 SAMPLE_POOL = 16
 PICK_SHARPNESS = 3
-PROFILES_TABLE = os.environ.get("PROFILES_TABLE", "").strip()
+PROFILE_TABLE = os.environ.get("PROFILE_TABLE", "").strip()
 PROFILE_KEY = os.environ.get("PROFILE_KEY", "").strip() or "userId"
 MAX_USER_ID_CHARS = 100
 
@@ -142,7 +142,7 @@ _runtime = boto3.client("bedrock-runtime", config=_boto_config)
 # The profile lookup is a supplement, so it gets short timeouts and one retry: a slow
 # table should not hold up the search.
 _dynamo_config = Config(connect_timeout=2, read_timeout=3, retries={"max_attempts": 1, "mode": "standard"})
-_profile_table = boto3.resource("dynamodb", config=_dynamo_config).Table(PROFILES_TABLE) if PROFILES_TABLE else None
+_profile_table = boto3.resource("dynamodb", config=_dynamo_config).Table(PROFILE_TABLE) if PROFILE_TABLE else None
 
 
 class RequestError(Exception):
