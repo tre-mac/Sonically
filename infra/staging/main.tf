@@ -197,3 +197,101 @@ resource "aws_apigatewayv2_stage" "default" {
     throttling_rate_limit    = 0
   }
 }
+# __generated__ by Terraform
+# Please review these resources and move them into your main configuration files.
+
+# __generated__ by Terraform
+resource "aws_lambda_permission" "recommend_from_api" {
+  action        = "lambda:InvokeFunction"
+  function_name = "lambdapromptai-staging"
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "arn:aws:execute-api:us-east-1:${var.account_id}:cenzgft1i3/*/*/recommend"
+  statement_id  = "f455a464-1abc-5538-946c-839f24a641fa"
+}
+
+# __generated__ by Terraform
+resource "aws_lambda_permission" "chat_from_api" {
+  action        = "lambda:InvokeFunction"
+  function_name = "lambdachatbotai-staging"
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "arn:aws:execute-api:us-east-1:${var.account_id}:cenzgft1i3/*/*/chat"
+  statement_id  = "0125d152-e697-5349-b5d3-36b7dc37620c"
+}
+
+# __generated__ by Terraform
+resource "aws_lambda_function" "recommend" {
+  filename = "placeholder.zip"
+
+  lifecycle {
+    ignore_changes = [filename, source_code_hash]
+  }
+
+  architectures                  = ["x86_64"]
+  code_sha256                    = "TSI6sUMwclBCDJcNV7OQr14nSSw6zg5pDhHUTZcI79A="
+  function_name                  = "lambdapromptai-staging"
+  handler                        = "lambda_function.lambda_handler"
+  layers                         = ["arn:aws:lambda:us-east-1:${var.account_id}:layer:boto3-layer:1"]
+  memory_size                    = 128
+  package_type                   = "Zip"
+  reserved_concurrent_executions = -1
+  role                           = "arn:aws:iam::${var.account_id}:role/service-role/lambdapromptai-staging-role-bgovg5d8"
+  runtime                        = "python3.15"
+  skip_destroy                   = false
+  timeout                        = 30
+  environment {
+    variables = {
+      KNOWLEDGE_BASE_ID = "FR9M6XTG5M"
+      MODEL_ID          = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+      PROFILE_TABLE     = "Profiles-staging"
+    }
+  }
+  ephemeral_storage {
+    size = 512
+  }
+  logging_config {
+    log_format = "Text"
+    log_group  = "/aws/lambda/lambdapromptai-staging"
+  }
+  tracing_config {
+    mode = "PassThrough"
+  }
+}
+
+# __generated__ by Terraform
+resource "aws_lambda_function" "chatbot" {
+  filename = "placeholder.zip"
+
+  lifecycle {
+    ignore_changes = [filename, source_code_hash]
+  }
+
+  architectures                  = ["x86_64"]
+  code_sha256                    = "Q7EJszRpOZFKFrysWk/3HlMVDiLC9I6uivtkeCsHakA="
+  function_name                  = "lambdachatbotai-staging"
+  handler                        = "lambda_function.lambda_handler"
+  layers                         = []
+  memory_size                    = 128
+  package_type                   = "Zip"
+  reserved_concurrent_executions = -1
+  role                           = "arn:aws:iam::${var.account_id}:role/service-role/lambdachatbotai-staging-role-d4qtqcso"
+  runtime                        = "python3.15"
+  skip_destroy                   = false
+  timeout                        = 3
+  environment {
+    variables = {
+      ALLOWED_ORIGIN = "https://sonically.dev"
+      MODEL_ID       = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+      PROFILES_TABLE = "Profiles-staging"
+    }
+  }
+  ephemeral_storage {
+    size = 512
+  }
+  logging_config {
+    log_format = "Text"
+    log_group  = "/aws/lambda/lambdachatbotai-staging"
+  }
+  tracing_config {
+    mode = "PassThrough"
+  }
+}

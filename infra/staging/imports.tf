@@ -1,39 +1,19 @@
 import {
-  to = aws_apigatewayv2_api.api
-  id = "cenzgft1i3"
+  to = aws_lambda_function.chatbot
+  id = "lambdachatbotai-staging"
 }
 
 import {
-  to = aws_apigatewayv2_integration.chat
-  id = "cenzgft1i3/4brg2v8"
+  to = aws_lambda_function.recommend
+  id = "lambdapromptai-staging"
 }
 
 import {
-  to = aws_apigatewayv2_integration.recommend
-  id = "cenzgft1i3/w6tyras"
+  to = aws_lambda_permission.chat_from_api
+  id = "lambdachatbotai-staging/0125d152-e697-5349-b5d3-36b7dc37620c"
 }
 
 import {
-  to = aws_apigatewayv2_route.chat
-  id = "cenzgft1i3/vv70iam"
-}
-
-import {
-  to = aws_apigatewayv2_route.recommend
-  id = "cenzgft1i3/7h3vfss"
-}
-
-import {
-  to = aws_apigatewayv2_stage.default
-  id = "cenzgft1i3/$default"
-}
-
-import {
-  to = aws_cloudfront_origin_access_control.site
-  id = "E3ESW5PQVB2IJG"
-}
-
-import {
-  to = aws_cloudfront_distribution.site
-  id = "E3KFAJIYCKBH23"
+  to = aws_lambda_permission.recommend_from_api
+  id = "lambdapromptai-staging/f455a464-1abc-5538-946c-839f24a641fa"
 }
