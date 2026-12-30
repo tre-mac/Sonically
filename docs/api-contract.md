@@ -22,7 +22,7 @@ CORS on the live API must allow `https://www.sonically.net`, `https://sonically.
 ```
 - `mood`: required, 1–200 characters
 - `profile`: optional. If it's present, it gets added to the Bedrock prompt.
-- `userId`: optional. When the Lambda has `PROFILE_TABLE` set, it looks up the saved profile for this ID in DynamoDB and merges it with `profile` (request values first, saved values fill in the rest).
+- `userId`: optional. When the Lambda has `PROFILES_TABLE` set, it looks up the saved profile for this ID in DynamoDB and merges it with `profile` (request values first, saved values fill in the rest).
 
 **Response 200**
 ```json

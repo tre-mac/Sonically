@@ -84,9 +84,10 @@ FEATURE_DESCRIPTIONS = """- valence: the musical positiveness of a track. High v
 ESTIMATED_FEATURES = ("valence", "energy")  # The model estimates these; mood is computed from them
 # Columns of the song CSV in the knowledge base. A passage is a block of its tab-separated rows,
 # and only the file's first chunk starts with the header row, so later chunks are read with these.
-CSV_COLUMNS = ("track_id", "artists", "album_name", "track_name", "popularity", "duration_ms", "explicit",
+CSV_COLUMNS = ("track_id", "artists", "album_name", "track_name", "duration_ms", "explicit",
                "danceability", "valence", "energy", "mood", "loudness", "mode", "speechiness",
                "acousticness", "instrumentalness", "tempo", "track_genre")
+_TRACK_ID = re.compile(r"[0-9A-Za-z]{22}")      # A Spotify track ID, the first cell of every row
 # Columns shown to the model for each candidate song, after its title and artist.
 SHOWN_COLUMNS = ("track_genre", "valence", "energy", "mood", "danceability", "acousticness", "tempo")
 TARGET_MAX_TOKENS = 200         # The targets reply is one small JSON object
@@ -410,7 +411,9 @@ def _rows_from_passage(text, header):
 
     A passage can start with the CSV's header row; one that does not (a later chunk of the
     file) is read with the header seen last, which starts as CSV_COLUMNS. A row cut off at
-    a chunk boundary has the wrong number of cells and is skipped.
+    a chunk boundary has the wrong number of cells and is skipped. The exception is a row
+    that starts with a track ID and lacks only the last cell: many songs have a blank genre,
+    and that empty cell is lost when the passage text is trimmed.
     """
     rows = []
     for line in text.splitlines():
@@ -421,6 +424,8 @@ def _rows_from_passage(text, header):
         if "track_name" in lowered and "valence" in lowered:
             header = lowered
             continue
+        if len(cells) == len(header) - 1 and header[-1] == "track_genre" and _TRACK_ID.fullmatch(cells[0]):
+            cells.append("")
         if len(cells) == len(header):
             rows.append(dict(zip(header, cells)))
     return rows, header
