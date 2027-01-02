@@ -20,9 +20,27 @@
   <header class="site-header">
     <a href="#" class="logo">Sonically<span>.</span></a>
     <nav class="nav">
-      <a href="#search-section">Home</a>          <!-- Jumps to the search area -->
+      <a href="#search-section">Home</a>         
+    </nav>
+
+    <button id="menuToggle" type="button" aria-expanded="false" aria-controls="navDrawer" aria-label="Open menu">
+       ☰
+    </button>  
+      
+    <nav id="navDrawer" class="nav-drawer" hidden>
+      <button id="signInBtn" type="button">Sign In</button>
+      <button id="settingsBtn" type="button">Settings</button>
     </nav>
   </header>
+  <dialog id="settingsModal">
+    <h2>Settings</h2>
+    <p id="settingsStatus"></p>
+    <button id="resetProfileBtn" type="button">Reset Profile</button>
+    <label for="deleteConfirmInput">Type DELETE to confirm</label>
+    <input id="deleteConfirmInput" type="text" />
+    <button id="deleteAccountBtn" type="button" disabled>Delete Account</button>
+    <button id="closeSettingsBtn" type="button">Close</button>
+  </dialog>
 
   <main>
     <!-- ===== FEATURE 1: Mood search (owner: search teammate) ===== -->
@@ -106,6 +124,6 @@
   <script src="js/underground.js"></script>
   <script src="js/billboard.js"></script>
   <script src="js/chatbot.js"></script>
-  <script src="js/main.js"></script>
+ <script type="module" src="./js/main.js"></script>
 </body>
 </html>
